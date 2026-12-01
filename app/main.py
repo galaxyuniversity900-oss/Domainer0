@@ -252,3 +252,11 @@ def mark_notification_read(notification_id: int, session: Session = Depends(sess
     session.commit()
     session.refresh(row)
     return row
+
+@app.get("/service-worker.js", include_in_schema=False)
+def service_worker():
+    script = WEB_DIR / "sw.js"
+    if not script.exists():
+        raise HTTPException(404, "Service worker is not installed")
+    return FileResponse(script, media_type="application/javascript",
+        headers={"Service-Worker-Allowed": "/", "Cache-Control": "no-cache"})
