@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.domainsentinel.network.DomainItem
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -28,17 +29,31 @@ class SentinelViewModel(
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SentinelUiState(apiUrl = initialUrl))
     val uiState = _uiState.asStateFlow()
+    private var activeRequest: Job? = null
 
     fun setApiUrl(value: String) {
-        _uiState.update { it.copy(apiUrl = value, error = null) }
+        if (_uiState.value.apiUrl == value) return
+        activeRequest?.cancel()
+        activeRequest = null
+        _uiState.update {
+            it.copy(
+                apiUrl = value,
+                connectionStatus = ConnectionStatus.NOT_CONNECTED,
+                domains = emptyList(),
+                isLoading = false,
+                error = null
+            )
+        }
     }
 
     fun refresh() {
-        viewModelScope.launch { refreshNow() }
+        activeRequest?.cancel()
+        activeRequest = viewModelScope.launch { refreshNow() }
     }
 
     fun addDomain(name: String, askingPriceText: String) {
-        viewModelScope.launch {
+        activeRequest?.cancel()
+        activeRequest = viewModelScope.launch {
             val current = _uiState.value
             if (name.isBlank()) {
                 _uiState.update { it.copy(error = SentinelError.DOMAIN_REQUIRED) }
