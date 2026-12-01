@@ -1,0 +1,72 @@
+# FILE_INDEX.md
+
+## Snapshot
+
+- Repository: `galaxyuniversity900-oss/Domainer0`
+- Branch: `feature/android-native-client`
+- Snapshot commit: `c7f3dced2db60c9d65b4cfd492498391561d165a`
+- Inventory method: GitHub recursive tree API; tree reported `truncated=false`.
+- Provenance rule: `BASELINE-UNREVIEWED` means present in the inspected branch snapshot but not re-emitted in this round. It does not claim that the file is correct or tested. Files created/changed in this round are separately labeled `CHANGED`.
+
+## Complete tracked-file inventory
+
+| Path | Provenance |
+|---|---|
+| `.dockerignore` | BASELINE-UNREVIEWED |
+| `.env.example` | BASELINE-UNREVIEWED |
+| `.github/workflows/ci.yml` | BASELINE-UNREVIEWED |
+| `Dockerfile` | BASELINE-UNREVIEWED |
+| `README.md` | BASELINE-UNREVIEWED |
+| `android/app/build.gradle.kts` | BASELINE-UNREVIEWED |
+| `android/app/proguard-rules.pro` | BASELINE-UNREVIEWED |
+| `android/app/src/main/AndroidManifest.xml` | BASELINE-UNREVIEWED |
+| `android/app/src/main/java/com/domainsentinel/app/MainActivity.kt` | BASELINE-UNREVIEWED |
+| `android/build.gradle.kts` | BASELINE-UNREVIEWED |
+| `android/gradle.properties` | BASELINE-UNREVIEWED |
+| `android/settings.gradle.kts` | BASELINE-UNREVIEWED |
+| `app/__init__.py` | BASELINE-UNREVIEWED |
+| `app/agent.py` | BASELINE-UNREVIEWED |
+| `app/config.py` | BASELINE-UNREVIEWED |
+| `app/connectors/__init__.py` | BASELINE-UNREVIEWED |
+| `app/connectors/afternic.py` | BASELINE-UNREVIEWED |
+| `app/connectors/base.py` | BASELINE-UNREVIEWED |
+| `app/connectors/demo.py` | BASELINE-UNREVIEWED |
+| `app/connectors/godaddy.py` | BASELINE-UNREVIEWED |
+| `app/connectors/registry.py` | BASELINE-UNREVIEWED |
+| `app/connectors/sedo.py` | BASELINE-UNREVIEWED |
+| `app/db.py` | BASELINE-UNREVIEWED |
+| `app/decision.py` | BASELINE-UNREVIEWED |
+| `app/local_model.py` | BASELINE-UNREVIEWED |
+| `app/main.py` | BASELINE-UNREVIEWED |
+| `app/models.py` | BASELINE-UNREVIEWED |
+| `app/valuation.py` | BASELINE-UNREVIEWED |
+| `docker-compose.yml` | BASELINE-UNREVIEWED |
+| `docs/IMPLEMENTATION_SPEC.md` | BASELINE-UNREVIEWED |
+| `docs/MARKETPLACE_ACCESS.md` | BASELINE-UNREVIEWED |
+| `docs/OPERATIONS.md` | BASELINE-UNREVIEWED |
+| `pyproject.toml` | BASELINE-UNREVIEWED |
+| `scripts/__init__.py` | BASELINE-UNREVIEWED |
+| `scripts/db_backup.py` | BASELINE-UNREVIEWED |
+| `scripts/db_restore.py` | BASELINE-UNREVIEWED |
+| `scripts/market_monitor.py` | BASELINE-UNREVIEWED |
+| `tests/test_api.py` | BASELINE-UNREVIEWED |
+| `tests/test_backup.py` | BASELINE-UNREVIEWED |
+| `web/__init__.py` | BASELINE-UNREVIEWED |
+| `web/app.js` | BASELINE-UNREVIEWED |
+| `web/icon.svg` | BASELINE-UNREVIEWED |
+| `web/index.html` | BASELINE-UNREVIEWED |
+| `web/manifest.webmanifest` | BASELINE-UNREVIEWED |
+| `web/styles.css` | BASELINE-UNREVIEWED |
+| `web/sw.js` | BASELINE-UNREVIEWED |
+| `windows/ApiClient.cs` | BASELINE-UNREVIEWED |
+| `windows/App.xaml` | BASELINE-UNREVIEWED |
+| `windows/App.xaml.cs` | BASELINE-UNREVIEWED |
+| `windows/DomainSentinel.csproj` | BASELINE-UNREVIEWED |
+| `windows/MainWindow.xaml` | BASELINE-UNREVIEWED |
+| `windows/MainWindow.xaml.cs` | BASELINE-UNREVIEWED |
+
+Total tracked files in snapshot: 52.
+
+## Scope of this round
+
+Only inventory and capability documentation are emitted. Build-file assembly is queued for the next round after the project graph and current Android module build files are reviewed. No source code or dependency versions are silently changed in this round.
