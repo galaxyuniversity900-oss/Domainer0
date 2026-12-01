@@ -62,8 +62,16 @@ class SentinelViewModel(
 
             _uiState.update { it.copy(isLoading = true, error = null) }
             try {
-                repository.addDomain(current.apiUrl, name.trim(), askingPrice)
-                refreshNow()
+                val created = repository.addDomain(current.apiUrl, name.trim(), askingPrice)
+                onApiUrlSaved(current.apiUrl)
+                _uiState.update { state ->
+                    state.copy(
+                        connectionStatus = ConnectionStatus.ONLINE_PAPER,
+                        domains = state.domains.filterNot { it.id == created.id } + created,
+                        isLoading = false,
+                        error = null
+                    )
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
