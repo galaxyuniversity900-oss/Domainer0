@@ -13,3 +13,15 @@ class AuditEvent(SQLModel, table=True):
     subject: str
     detail: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class MarketEvidence(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    domain: str = Field(index=True)
+    marketplace: str = Field(index=True)
+    evidence_type: str
+    price: float | None = None
+    currency: str = "USD"
+    source_url: str | None = None
+    observed_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    is_synthetic: bool = False
+    source_reference: str | None = None
