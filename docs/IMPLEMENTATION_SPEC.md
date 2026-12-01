@@ -36,3 +36,24 @@ Live bidding, purchase, payment, transfer and live listing mutation are denied b
 
 ## Delivery sequence
 A. API and tests; B. persistence and audit; C. read-only market connectors; D. sales-data ingestion; E. valuation/backtesting; F. agent workflows; G. web UI; H. Android/Windows clients; I. security, backup/restore and deployment gates.
+
+## Delivery status snapshot (2026-12-01)
+
+### Implemented and committed
+- FastAPI API with persistent SQLModel portfolio, audit, market-evidence, watchlist, agent-memory and notification records.
+- Baseline valuation and conservative research-only decision engine; the current estimate is explicitly very-low confidence and not a trained market model.
+- Read-only GoDaddy Auctions availability, Afternic seller portfolio and Sedo keyword-search connectors. Each is disabled until the required server-side credentials/account access are configured.
+- Currency provenance is retained; GoDaddy/Afternic micro-unit prices are normalized and Sedo EUR/USD/GBP amounts remain in their reported currency.
+- Deduplicated in-app alerts, foreground browser notification polling after explicit permission, and installable PWA dashboard for Android/Windows browsers.
+- Local Docker image/Compose configuration and SQLite backup/restore utilities with integrity checks.
+- GitHub Actions compile, JavaScript syntax, pytest, container build and container runtime smoke tests.
+
+### Not yet complete
+- Atom integration: official API/MCP access and consent path still require a separately implemented and verified connector.
+- Native signed Android APK/AAB and native Windows installer; current clients are the installable Web/PWA.
+- Full autonomous LLM agent and local model orchestration; current agent layer is structured memory plus deterministic research/decision workflows.
+- Trained price forecasting and sell-timing model backed by a licensed, timestamped completed-sales dataset and leakage-safe backtests.
+- Background market monitoring against configured providers; the current scheduled workflow runs CI, not marketplace polling.
+- External push/email notifications, user authentication, remote deployment hardening and PostgreSQL backup/restore.
+
+All live bidding, purchase, payment, ownership-transfer and listing-mutation actions remain disabled.
