@@ -20,11 +20,16 @@
 | `android/app/build.gradle.kts` | CHANGED: migrated dependency/plugin declarations to version catalog |
 | `android/app/proguard-rules.pro` | BASELINE-UNREVIEWED |
 | `android/app/src/main/AndroidManifest.xml` | BASELINE-UNREVIEWED |
-| `android/app/src/main/java/com/domainsentinel/app/MainActivity.kt` | BASELINE-UNREVIEWED |
+| `android/core/network/build.gradle.kts` | CHANGED: Android library module build configuration |
+| `android/core/network/src/main/java/com/domainsentinel/network/SentinelApi.kt` | CHANGED: extracted HTTPS API client and domain model |
+| `android/core/network/src/test/java/com/domainsentinel/network/SentinelApiTest.kt` | CHANGED: MockWebServer API contract tests |
+| `android/app/src/main/res/values/strings.xml` | CHANGED: English UI string resources |
+| `android/app/src/main/res/values-ar/strings.xml` | CHANGED: Arabic UI string resources |
+| `android/app/src/main/java/com/domainsentinel/app/MainActivity.kt` | CHANGED: UI consumes network module and localized resources |
 | `android/build.gradle.kts` | CHANGED: plugin aliases now use version catalog |
 | `android/gradle.properties` | BASELINE-UNREVIEWED |
 | `android/HUMAN_RUNBOOK.md` | CHANGED: added host-side Android verification commands and unverified diagnostic hypotheses |
-| `android/gradle/libs.versions.toml` | CHANGED: newly created centralized plugin/dependency catalog |
+| `android/gradle/libs.versions.toml` | CHANGED: added library plugin and API test dependencies |
 | `android/settings.gradle.kts` | CHANGED: normalized repository and module settings; default libs catalog discovery retained |
 | `app/__init__.py` | BASELINE-UNREVIEWED |
 | `app/agent.py` | BASELINE-UNREVIEWED |
@@ -67,8 +72,8 @@
 | `windows/MainWindow.xaml` | BASELINE-UNREVIEWED |
 | `windows/MainWindow.xaml.cs` | BASELINE-UNREVIEWED |
 
-Total tracked files in Round 1 snapshot: 52; Round 2 adds `android/gradle/libs.versions.toml`; Round 3 adds `android/HUMAN_RUNBOOK.md` (current inventory: 54).
+Total tracked files in Round 1 snapshot: 52; Round 2 adds `android/gradle/libs.versions.toml`; Round 3 adds `android/HUMAN_RUNBOOK.md` (Round 4 adds the network module and two locale resource files (current inventory: 59)).
 
 ## Scope of recorded rounds
 
-Round 1 emitted capability documentation and the baseline inventory. Round 2 changed Android Gradle build configuration and this inventory: plugin/dependency versions were centralized in `android/gradle/libs.versions.toml`; the project remains a single `:app` module. Round 3 added `android/HUMAN_RUNBOOK.md` with ordered host-side verification commands and explicitly unverified diagnostic hypotheses. No app source files were changed in Round 3. This is not yet a multi-module decomposition.
+Round 1 emitted capability documentation and the baseline inventory. Round 2 changed Android Gradle build configuration and this inventory: plugin/dependency versions were centralized in `android/gradle/libs.versions.toml`; the project remains a single `:app` module. Round 3 added `android/HUMAN_RUNBOOK.md` with ordered host-side verification commands and explicitly unverified diagnostic hypotheses. No app source files were changed in Round 3. Round 4 extracted the Android HTTP/API boundary into `:core:network`; the app now depends on that library. This is a deliberately small first module boundary, not a completed decomposition of all domain/data/UI responsibilities.
