@@ -13,6 +13,10 @@ class Settings(BaseSettings):
     afternic_api_secret: SecretStr | None = None
     sedo_partner_id: int | None = None
     sedo_sign_key: SecretStr | None = None
+    local_llm_enabled: bool = False
+    ollama_base_url: str = "http://127.0.0.1:11434"
+    ollama_model: str = "qwen2.5:3b-instruct"
+    ollama_timeout_seconds: int = 45
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 settings = Settings()
