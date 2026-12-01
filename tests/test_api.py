@@ -156,3 +156,10 @@ def test_sedo_connector_fails_closed_without_credentials(client):
         pytest.skip("Sedo API credentials configured in this environment")
     response = client.post("/connectors/sedo/search", params={"q": "example"})
     assert response.status_code == 503
+
+def test_marketplace_registry_reports_unconfigured_providers(client):
+    response = client.get("/connectors")
+    assert response.status_code == 200
+    names = {item["name"] for item in response.json()["connectors"]}
+    assert {"demo", "godaddy_auctions", "afternic", "sedo", "atom"}.issubset(names)
+    assert all("configured" in item for item in response.json()["connectors"])
