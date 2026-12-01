@@ -1,0 +1,21 @@
+# Operations, permissions and notifications
+
+## Permission model
+Use least privilege. CI requires repository Contents: read only. It does not need repository write, Actions write, deployment, secrets, billing, marketplace, payment or domain-transfer permissions.
+
+## Notifications
+GitHub Actions emits workflow status and test summaries in the repository's Actions tab. Configure personal push/email notifications in GitHub account notification settings; this project cannot grant itself access to a user's device notification settings or send independent notifications without an explicitly configured provider and secret.
+
+## Background execution
+Scheduled monitoring may be added with GitHub Actions cron after provider rate limits and data terms are reviewed. It is not a continuously running agent and may be delayed by GitHub scheduling.
+
+## Financial safety
+No payment, bid, purchase, ownership transfer, or live listing mutation is implemented. Keep ALLOW_LIVE_TRADING=false. Never add payment credentials to CI secrets for this project.
+
+## Connector onboarding checklist
+1. Confirm current official API documentation and account eligibility.
+2. Confirm permitted use, rate limits, scopes and data retention.
+3. Start with read-only credentials in a separate secret scope.
+4. Test against sandbox or fixtures.
+5. Store provenance and observed_at for every record.
+6. Review security and legal requirements before enabling any write capability.
