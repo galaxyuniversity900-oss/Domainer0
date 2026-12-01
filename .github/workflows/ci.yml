@@ -85,3 +85,22 @@ jobs:
           name: domain-sentinel-android-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+  windows-desktop:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build Windows desktop client
+        run: dotnet build windows/DomainSentinel.csproj --configuration Release
+      - name: Publish self-contained Windows x64 application
+        run: dotnet publish windows/DomainSentinel.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/windows
+      - name: Upload Windows application
+        uses: actions/upload-artifact@v4
+        with:
+          name: domain-sentinel-windows-x64
+          path: artifacts/windows/
+          if-no-files-found: error
