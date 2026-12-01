@@ -5,6 +5,7 @@ from app.config import settings
 from app.valuation import normalize_domain, baseline_valuation
 from app.db import init_db, session_scope
 from app.models import DomainRecord, AuditEvent
+from app.connectors.registry import available_connectors
 
 app = FastAPI(title=settings.app_name, version="0.2.0",
     description="Paper-only domain intelligence API. Live transactions are disabled.")
@@ -61,3 +62,14 @@ def audit_log(session: Session = Depends(session_scope)):
 @app.post("/live/{action}")
 def block_live_action(action: str):
     raise HTTPException(403, "Live financial and ownership actions are disabled by policy.")
+
+@app.get("/connectors")
+def list_connectors():
+    return {"connectors": [{"name": name, "mode": "synthetic_demo" if name == "demo" else "read_only"} 
+                           for name in available_connectors()]}
+
+@app.get("/connectors/demo/search")
+async def demo_market_search(q: str):
+    connector = available_connectors()["demo"]
+    records = await connector.search(q)
+    return {"mode": "synthetic_demo", "results": [record.__dict__ for record in records]}
