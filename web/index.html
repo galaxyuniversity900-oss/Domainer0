@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171a16">
+  <title>DOMAIN SENTINEL — Domain Intelligence</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script defer src="/assets/app.js"></script>
+</head>
+<body>
+  <aside class="rail">
+    <a class="brand" href="/" aria-label="Domain Sentinel home"><span class="brand-mark">DS</span><span>DOMAIN<br>SENTINEL</span></a>
+    <nav>
+      <a class="active" href="#overview">Overview</a>
+      <a href="#portfolio">Portfolio</a>
+      <a href="#watchlist">Watchlist</a>
+      <a href="#notifications">Alerts <span id="alert-count" class="count">0</span></a>
+    </nav>
+    <div class="rail-foot"><span class="pulse"></span> PAPER MODE ACTIVE<br><small>Live transactions disabled</small></div>
+  </aside>
+  <main>
+    <header class="topbar"><div><p class="eyebrow">DOMAIN INVESTMENT INTELLIGENCE</p><h1>Research before you acquire.</h1></div><div class="mode">SIMULATION <strong>$5.00</strong></div></header>
+    <section id="overview" class="hero-grid">
+      <article class="hero-copy"><p class="eyebrow">MARKET RADAR / 001</p><h2>Make every domain decision<br><em>evidence-led.</em></h2><p class="muted">Track domain opportunities, preserve market evidence and review conservative price signals. No live bids or payments are enabled.</p></article>
+      <article class="metric-card"><span class="eyebrow">PORTFOLIO DOMAINS</span><strong id="domain-count">—</strong><small>Tracked assets</small></article>
+      <article class="metric-card"><span class="eyebrow">UNREAD ALERTS</span><strong id="unread-count">—</strong><small>Manual review required</small></article>
+    </section>
+    <section class="panel" id="portfolio">
+      <div class="section-head"><div><p class="eyebrow">01 / PORTFOLIO</p><h2>Domain register</h2></div><button class="quiet" id="refresh">Refresh data ↗</button></div>
+      <form id="domain-form" class="domain-form"><label>Domain name<input id="domain-name" placeholder="example.com" required maxlength="253"></label><label>Asking price · USD<input id="asking-price" type="number" min="0" step="0.01" placeholder="Leave blank if unknown"></label><button class="primary" type="submit">Add to portfolio</button></form>
+      <p id="form-message" class="form-message" role="status"></p>
+      <div class="table-wrap"><table><thead><tr><th>DOMAIN</th><th>ASKING PRICE</th><th>VALUATION BAND</th><th>CONFIDENCE</th><th>REVIEW</th></tr></thead><tbody id="domain-rows"><tr><td colspan="5" class="empty">Loading portfolio…</td></tr></tbody></table></div>
+    </section>
+    <section class="two-col">
+      <article class="panel" id="watchlist"><p class="eyebrow">02 / PRICE DISCIPLINE</p><h2>Watchlist</h2><form id="watch-form" class="stack"><label>Portfolio domain<select id="watch-domain" required><option value="">Select a domain</option></select></label><label>Target buy price · USD<input id="target-buy" type="number" min="0" step="0.01" placeholder="e.g. 5.00"></label><button class="primary" type="submit">Create watch rule</button></form><div id="watch-items" class="list"></div></article>
+      <article class="panel" id="notifications"><p class="eyebrow">03 / NOTIFICATION CENTRE</p><h2>Price alerts</h2><p class="muted small">In-app alerts only. External push and email delivery are not configured.</p><div id="notification-items" class="list"><p class="empty">No alerts loaded.</p></div></article>
+    </section>
+    <footer><span>DOMAIN SENTINEL / BUILD 0.4</span><span>Evidence first · Human approval for all financial actions</span></footer>
+  </main>
+</body>
+</html>
