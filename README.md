@@ -74,3 +74,15 @@ ollama pull qwen2.5:3b-instruct
 ```
 
 Then set `LOCAL_LLM_ENABLED=true`, `OLLAMA_BASE_URL=http://127.0.0.1:11434`, and `OLLAMA_MODEL=qwen2.5:3b-instruct` in the server environment and restart the API. In Docker, `127.0.0.1` refers to the container; configure an Ollama service on the same private Docker network before enabling it. The adapter does not download models automatically and never performs marketplace or financial actions.
+
+
+## Optional background market monitor
+
+The separate worker is disabled by default and uses only GoDaddy's read-only availability check. Configure a read-only \`GODADDY_API_KEY\` in \`.env\`, set \`MARKET_MONITOR_ENABLED=true\`, then run:
+
+\`\`\`bash
+docker compose --profile monitor up -d --build
+docker compose logs -f domain-sentinel-monitor
+\`\`\`
+
+The minimum polling interval is one hour; the default is six hours. It stores observations in the shared SQLite database and creates deduplicated manual-review alerts. It does not bid, buy, pay, transfer, or modify listings. No credentials means no marketplace request.
