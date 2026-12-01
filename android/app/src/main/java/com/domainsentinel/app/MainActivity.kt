@@ -122,21 +122,7 @@ internal fun SentinelScreen(viewModel: SentinelViewModel) {
                 MetricCard(stringResource(R.string.portfolio), state.domains.size.toString(), Modifier.weight(1f))
                 MetricCard(stringResource(R.string.execution), stringResource(R.string.paper_only), Modifier.weight(1f))
             }
-            state.error?.let { error ->
-                Text(
-                    stringResource(
-                        when (error) {
-                            SentinelError.HTTPS_REQUIRED -> R.string.use_https
-                            SentinelError.CONNECTION_FAILED -> R.string.connection_failed
-                            SentinelError.DOMAIN_REQUIRED -> R.string.domain_name_required
-                            SentinelError.INVALID_PRICE -> R.string.invalid_price
-                            SentinelError.ADD_FAILED -> R.string.could_not_add
-                        }
-                    ),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
+            state.error?.let { SentinelErrorText(it) }
             Text(stringResource(R.string.your_domains), style = MaterialTheme.typography.titleMedium)
             if (state.domains.isEmpty() && !state.isLoading) {
                 Text(stringResource(R.string.no_domains))
@@ -168,6 +154,7 @@ internal fun SentinelScreen(viewModel: SentinelViewModel) {
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true
                     )
+                    state.error?.let { SentinelErrorText(it) }
                 }
             },
             confirmButton = {
@@ -233,4 +220,20 @@ private fun MetricCard(label: String, value: String, modifier: Modifier = Modifi
             Text(value, style = MaterialTheme.typography.titleMedium)
         }
     }
+}
+
+@Composable
+private fun SentinelErrorText(error: SentinelError) {
+    val message = when (error) {
+        SentinelError.HTTPS_REQUIRED -> R.string.use_https
+        SentinelError.CONNECTION_FAILED -> R.string.connection_failed
+        SentinelError.DOMAIN_REQUIRED -> R.string.domain_name_required
+        SentinelError.INVALID_PRICE -> R.string.invalid_price
+        SentinelError.ADD_FAILED -> R.string.could_not_add
+    }
+    Text(
+        stringResource(message),
+        color = MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.bodySmall
+    )
 }
