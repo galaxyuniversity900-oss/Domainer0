@@ -69,6 +69,6 @@
 
 Total tracked files in Round 1 snapshot: 52; Round 2 adds `android/gradle/libs.versions.toml`; Round 3 adds `android/HUMAN_RUNBOOK.md` (current inventory: 54).
 
-## Scope of this round
+## Scope of recorded rounds
 
-Round 1 emitted capability documentation and the baseline inventory. Round 2 changed only Android Gradle build configuration and this inventory: plugin/dependency versions were centralized in `android/gradle/libs.versions.toml`; the project remains a single `:app` module. This is not yet a multi-module decomposition. No app source files were re-emitted.
+Round 1 emitted capability documentation and the baseline inventory. Round 2 changed Android Gradle build configuration and this inventory: plugin/dependency versions were centralized in `android/gradle/libs.versions.toml`; the project remains a single `:app` module. Round 3 added `android/HUMAN_RUNBOOK.md` with ordered host-side verification commands and explicitly unverified diagnostic hypotheses. No app source files were changed in Round 3. This is not yet a multi-module decomposition.
