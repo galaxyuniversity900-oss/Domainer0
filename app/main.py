@@ -292,3 +292,28 @@ async def godaddy_availability(payload: GoDaddyAvailabilityInput, session: Sessi
     return {"marketplace": "GoDaddy Auctions", "read_only": True,
         "results_saved": saved, "results": [item.__dict__ for item in observations],
         "bidding_enabled": False, "purchases_enabled": False}
+
+@app.post("/connectors/afternic/portfolio-sync")
+async def afternic_portfolio_sync(limit: int = 50, offset: int = 0, session: Session = Depends(session_scope)):
+    connector = available_connectors().get("afternic")
+    if connector is None:
+        raise HTTPException(503, "Afternic API credentials are not configured. Set AFTERNIC_API_KEY and AFTERNIC_API_SECRET.")
+    try:
+        observations = await connector.get_portfolio(limit=limit, offset=offset)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
+    except Exception as exc:
+        raise HTTPException(502, f"Afternic read-only API request failed: {type(exc).__name__}")
+    saved = 0
+    for item in observations:
+        session.add(MarketEvidence(domain=item.domain, marketplace=item.marketplace,
+            evidence_type="asking_price", price=item.price_usd, currency="USD",
+            source_url=item.source_url, observed_at=datetime.fromisoformat(item.observed_at),
+            is_synthetic=False, source_reference=item.evidence_note[:255]))
+        session.add(AuditEvent(event_type="market.afternic_synced", subject=item.domain,
+            detail=item.evidence_note))
+        saved += 1
+    if saved:
+        session.commit()
+    return {"marketplace": "Afternic", "read_only": True, "results_saved": saved,
+        "results": [item.__dict__ for item in observations], "listing_changes_enabled": False}
