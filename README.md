@@ -30,6 +30,8 @@ uvicorn app.main:app --reload
 
 Open http://127.0.0.1:8000. API documentation: http://127.0.0.1:8000/docs.
 
+Run the local container stack with `docker compose up --build`; the API binds to `127.0.0.1:8000` and stores SQLite data in a named Docker volume.
+
 On a supported browser, use the browser's Install App / Add to Home Screen option to install the PWA on Android or Windows. This is not yet a signed native APK or Windows executable.
 
 ## Backup and restore (SQLite)
