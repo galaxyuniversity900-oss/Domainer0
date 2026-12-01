@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen2.5:3b-instruct"
     ollama_timeout_seconds: int = 45
+    market_monitor_enabled: bool = False
+    market_monitor_interval_seconds: int = 21600
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 settings = Settings()
