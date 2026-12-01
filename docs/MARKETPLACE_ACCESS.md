@@ -22,7 +22,8 @@ Research date: 2026-12-01. This document distinguishes implemented read-only API
 - Official Basic API uses SOAP/WSDL; the DomainSearch function also supports XML over GET/POST.
 - DomainSearch requires a partner ID and sign key, returns domain, price, currency, rank and Sedo detail URL.
 - Access depends on the API relationship granted to the Sedo account. No credentials or entitlement are assumed.
-- Status: researched, not yet implemented. Next connector should be search-only and preserve the returned currency exactly.
+- Implemented: read-only keyword search via the documented XML endpoint; original EUR/USD/GBP currency is retained and never silently converted.
+- Not implemented: domain insertion, listing edits/deletes, portfolio mutation or parking settings.
 - References: https://api.sedo.com/apidocs/v1/ and https://api.sedo.com/apidocs/v1/Basic/functions/sedoapi_DomainSearch.html
 
 ## Atom
