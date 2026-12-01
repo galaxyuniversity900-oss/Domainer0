@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "17 3 * * *"
+concurrency:
+  group: domain-sentinel-ci-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
