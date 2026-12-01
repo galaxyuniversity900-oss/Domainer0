@@ -26,10 +26,10 @@ def parse_domain_search_xml(xml_text: str) -> list[MarketObservation]:
         if currency is None:
             continue
         results.append(MarketObservation(domain=domain, marketplace="Sedo",
-            observation_type="asking_price", price_usd=price if price > 0 else None,
+            observation_type="asking_price", price=price if price > 0 else None,
             source_url=item.findtext("url") or "https://sedo.com/", observed_at=now,
-            is_synthetic=False, evidence_note=f"Sedo search result; source currency={currency}; rank={item.findtext('rank') or 'unknown'}."))
-        results[-1].__dict__["currency"] = currency
+            is_synthetic=False, evidence_note=f"Sedo search result; rank={item.findtext('rank') or 'unknown'}.",
+            currency=currency))
     return results
 
 class SedoSearchConnector:
