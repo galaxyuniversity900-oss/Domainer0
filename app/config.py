@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     godaddy_customer_id: str = "MY"
     afternic_api_key: SecretStr | None = None
     afternic_api_secret: SecretStr | None = None
+    sedo_partner_id: int | None = None
+    sedo_sign_key: SecretStr | None = None
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 settings = Settings()
