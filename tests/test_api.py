@@ -104,7 +104,7 @@ def test_godaddy_micro_units_are_normalized_without_network():
                     "priceTransfer": 11990000}
     }]})
     assert len(result) == 1
-    assert result[0].price_usd == 50.0
+    assert result[0].price == 50.0
     assert result[0].is_synthetic is False
     assert "Renewal USD=21.99" in result[0].evidence_note
 
