@@ -15,7 +15,7 @@ dev = ["pytest>=8", "httpx>=0.27,<1"]
 testpaths = ["tests"]
 
 [tool.setuptools.packages.find]
-include = ["app*", "web*"]
+include = ["app*", "web*", "scripts*"]
 exclude = ["tests*"]
 
 [tool.setuptools.package-data]
