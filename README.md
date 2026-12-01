@@ -32,6 +32,22 @@ Open http://127.0.0.1:8000. API documentation: http://127.0.0.1:8000/docs.
 
 On a supported browser, use the browser's Install App / Add to Home Screen option to install the PWA on Android or Windows. This is not yet a signed native APK or Windows executable.
 
+## Backup and restore (SQLite)
+
+Create a verified, SHA-256-labelled backup:
+
+```bash
+python -m scripts.db_backup --output-dir backups
+```
+
+Restore to a new database path (safe default refuses overwrites):
+
+```bash
+python -m scripts.db_restore backups/backup-file.sqlite3 ./restored.sqlite3
+```
+
+Use `--force` only when intentionally replacing an existing database. Stop the application before restoring its active database. The utility currently supports file-backed SQLite only.
+
 ## Tests
 ```bash
 pytest -q
