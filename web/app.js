@@ -53,3 +53,23 @@ async function runAgentReport(kind){
 }
 $("#run-agent").addEventListener("click",()=>runAgentReport("analyze"));
 $("#run-forecast").addEventListener("click",()=>runAgentReport("forecast"));
+
+async function loadLocalModelStatus(){
+ try{
+  const status=await api("/agent/local-model/status");
+  const button=$("#run-local-model");
+  button.disabled=!status.enabled;
+  button.textContent=status.enabled?"Ask local model · "+status.model:"Local model disabled · configure Ollama";
+ }catch{ $("#run-local-model").disabled=true; }
+}
+$("#run-local-model").addEventListener("click",async()=>{
+ const domain=$("#agent-domain").value;
+ if(!domain){message("Select a domain first.");return;}
+ const box=$("#agent-report");box.innerHTML='<p class="empty">Requesting local model commentary…</p>';
+ try{
+  const result=await api("/agent/local-model/analyze/"+encodeURIComponent(domain),{method:"POST"});
+  const a=result.analysis;
+  box.innerHTML='<p><b>Local model:</b> '+esc(result.model)+' · ADVISORY ONLY</p><p>'+esc(a.summary)+'</p><p><b>Risks</b></p><ul>'+a.risks.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p><b>Missing evidence</b></p><ul>'+a.missing_evidence.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p><b>Manual checks</b></p><ul>'+a.manual_checks.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p><b>Recommendation:</b> '+esc(a.recommendation)+' · Human review required.</p>';
+ }catch(err){box.innerHTML='<p class="empty">'+esc(err.message)+'</p>';}
+});
+loadLocalModelStatus();
