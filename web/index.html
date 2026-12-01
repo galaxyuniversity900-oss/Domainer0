@@ -47,7 +47,13 @@
         <form id="sedo-form" class="stack" hidden><label>Sedo · Search keyword<input id="sedo-query" placeholder="connect" required></label><button class="primary" type="submit">Search Sedo inventory</button></form>
       </div>
     </section>
-    <footer><span>DOMAIN SENTINEL / BUILD 0.4</span><span>Evidence first · Human approval for all financial actions</span></footer>
+    <section class="panel" id="agent-lab">
+      <div class="section-head"><div><p class="eyebrow">05 / LOCAL INTELLIGENCE</p><h2>Agent analysis lab</h2></div><span class="tag">READ-ONLY</span></div>
+      <p class="muted small">Evidence-backed reports and experimental trends. Forecasts are withheld when history is insufficient.</p>
+      <div class="agent-controls"><label>Portfolio domain<select id="agent-domain"><option value="">Select a domain</option></select></label><button class="primary" id="run-agent" type="button">Analyze selected domain</button><button class="quiet" id="run-forecast" type="button">30-day trend check</button></div>
+      <div id="agent-report" class="agent-report"><p class="empty">Select a portfolio domain to run local analysis.</p></div>
+    </section>
+    <footer><span>DOMAIN SENTINEL / BUILD 0.5</span><span>Evidence first · Human approval for all financial actions</span></footer>
   </main>
 </body>
 </html>
