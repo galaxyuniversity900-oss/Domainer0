@@ -22,7 +22,7 @@
 | `android/app/src/main/AndroidManifest.xml` | BASELINE-UNREVIEWED |
 | `android/app/src/main/java/com/domainsentinel/app/MainActivity.kt` | BASELINE-UNREVIEWED |
 | `android/build.gradle.kts` | CHANGED: plugin aliases now use version catalog |
-| `android/gradle.properties` | BASELINE-UNREVIEWED |
+| `android/gradle.properties` | BASELINE-UNREVIEWED |\n| `android/HUMAN_RUNBOOK.md` | CHANGED: added host-side Android verification commands and unverified diagnostic hypotheses |
 | `android/gradle/libs.versions.toml` | CHANGED: newly created centralized plugin/dependency catalog |
 | `android/settings.gradle.kts` | CHANGED: normalized repository and module settings; default libs catalog discovery retained |
 | `app/__init__.py` | BASELINE-UNREVIEWED |
@@ -66,7 +66,7 @@
 | `windows/MainWindow.xaml` | BASELINE-UNREVIEWED |
 | `windows/MainWindow.xaml.cs` | BASELINE-UNREVIEWED |
 
-Total tracked files in Round 1 snapshot: 52; Round 2 adds `android/gradle/libs.versions.toml` (current inventory: 53).
+Total tracked files in Round 1 snapshot: 52; Round 2 adds `android/gradle/libs.versions.toml`; Round 3 adds `android/HUMAN_RUNBOOK.md` (current inventory: 54).
 
 ## Scope of this round
 
