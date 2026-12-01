@@ -132,3 +132,27 @@ def test_afternic_connector_fails_closed_without_credentials(client):
         pytest.skip("Afternic API credentials configured in this environment")
     response = client.post("/connectors/afternic/portfolio-sync")
     assert response.status_code == 503
+
+def test_sedo_xml_parser_preserves_original_currency():
+    from app.connectors.sedo import parse_domain_search_xml
+    xml = '''<?xml version="1.0"?><SEDOSEARCH ver="1.0"><item>
+      <domain>sample-euro.com</domain><type>D</type><price>99.99</price>
+      <currency>0</currency><rank>1</rank><url>https://sedo.com/details</url>
+    </item></SEDOSEARCH>'''
+    result = parse_domain_search_xml(xml)
+    assert len(result) == 1
+    assert result[0].price == 99.99
+    assert result[0].currency == "EUR"
+
+def test_sedo_fault_xml_is_not_treated_as_listing():
+    from app.connectors.sedo import parse_domain_search_xml
+    import pytest
+    with pytest.raises(ValueError):
+        parse_domain_search_xml('<SEDOFAULT><faultstring>Bad credentials</faultstring></SEDOFAULT>')
+
+def test_sedo_connector_fails_closed_without_credentials(client):
+    from app.config import settings
+    if settings.sedo_partner_id and settings.sedo_sign_key:
+        pytest.skip("Sedo API credentials configured in this environment")
+    response = client.post("/connectors/sedo/search", params={"q": "example"})
+    assert response.status_code == 503
