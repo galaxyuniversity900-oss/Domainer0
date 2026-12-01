@@ -122,7 +122,7 @@ def test_afternic_prices_are_normalized_from_micro_units():
         "listStatus": "ACTIVE", "updatedAt": "2026-11-30T12:00:00Z"
     }]})
     assert len(result) == 1
-    assert result[0].price_usd == 500.0
+    assert result[0].price == 500.0
     assert result[0].marketplace == "Afternic"
     assert result[0].is_synthetic is False
 
