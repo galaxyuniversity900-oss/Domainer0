@@ -94,3 +94,23 @@ def test_pwa_manifest_icon_and_service_worker(client):
     worker = client.get("/service-worker.js")
     assert worker.status_code == 200
     assert worker.headers.get("service-worker-allowed") == "/"
+
+def test_godaddy_micro_units_are_normalized_without_network():
+    from app.connectors.godaddy import parse_availability_response
+    result = parse_availability_response({"availabilities": [{
+        "domainName": "auction-example.com", "status": "AVAILABLE",
+        "listing": {"currencyId": "USD", "listingType": "EXPIRY_AUCTIONS",
+                    "priceCurrent": 50000000, "priceRenewal": 21990000,
+                    "priceTransfer": 11990000}
+    }]})
+    assert len(result) == 1
+    assert result[0].price_usd == 50.0
+    assert result[0].is_synthetic is False
+    assert "Renewal USD=21.99" in result[0].evidence_note
+
+def test_godaddy_connector_fails_closed_without_credentials(client):
+    from app.config import settings
+    if settings.godaddy_api_key:
+        pytest.skip("GoDaddy API key configured in this environment")
+    response = client.post("/connectors/godaddy/availability", json={"domains": ["example.com"]})
+    assert response.status_code == 503
