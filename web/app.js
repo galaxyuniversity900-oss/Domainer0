@@ -12,7 +12,15 @@ async function loadDomains(){
 }
 async function loadWatchlist(){const rows=await api("/watchlist");$("#watch-items").innerHTML=rows.length?rows.map(x=>'<div class="list-item"><div><strong>'+esc(x.domain)+'</strong><small>Buy target: '+money(x.target_buy_price_usd)+' · Sell target: '+money(x.target_sell_price_usd)+'</small></div><span class="tag">'+(x.active?"ACTIVE":"PAUSED")+'</span></div>').join(""):'<p class="empty">No watch rules configured.</p>'}
 async function loadNotifications(){const rows=await api("/notifications");const unread=rows.filter(x=>!x.is_read);$("#unread-count").textContent=unread.length;$("#alert-count").textContent=unread.length;$("#notification-items").innerHTML=rows.length?rows.map(x=>'<div class="list-item"><div><strong>'+esc(x.title)+'</strong><small>'+esc(x.body)+'</small></div>'+(x.is_read?'<span class="tag">READ</span>':'<button class="read-btn" data-read="'+Number(x.id)+'">Mark read</button>')+'</div>').join(""):'<p class="empty">No alerts yet. Price triggers appear here after evaluation.</p>'}
-async function refresh(){try{await Promise.all([loadDomains(),loadWatchlist(),loadNotifications()])}catch(e){message(e.message)}}
+async function loadConnectors(){
+ const data=await api("/connectors");const items=data.connectors;
+ const names={demo:"Synthetic fixtures",godaddy_auctions:"GoDaddy Auctions",afternic:"Afternic",sedo:"Sedo",atom:"Atom"};
+ $("#connector-items").innerHTML=items.map(x=>'<div class="connector-row"><div><strong>'+esc(names[x.name]||x.name)+'</strong><small>'+esc(x.mode)+'</small></div><span class="tag '+(x.configured?"":"low")+'">'+(x.configured?"CONFIGURED":"NOT CONNECTED")+'</span></div>').join("");
+ $("#godaddy-form").hidden=!items.some(x=>x.name==="godaddy_auctions"&&x.configured);
+ $("#afternic-form").hidden=!items.some(x=>x.name==="afternic"&&x.configured);
+ $("#sedo-form").hidden=!items.some(x=>x.name==="sedo"&&x.configured);
+}
+async function refresh(){try{await Promise.all([loadDomains(),loadWatchlist(),loadNotifications(),loadConnectors()])}catch(e){message(e.message)}}
 $("#domain-form").addEventListener("submit",async e=>{e.preventDefault();try{const p=$("#asking-price").value;await api("/domains",{method:"POST",body:JSON.stringify({name:$("#domain-name").value,asking_price_usd:p===""?null:Number(p)})});message("Domain added to portfolio.");e.target.reset();await refresh()}catch(err){message(err.message)}});
 $("#watch-form").addEventListener("submit",async e=>{e.preventDefault();try{const p=$("#target-buy").value;await api("/watchlist",{method:"POST",body:JSON.stringify({domain:$("#watch-domain").value,target_buy_price_usd:p===""?null:Number(p)})});e.target.reset();message("Watch rule saved.");await loadWatchlist()}catch(err){message(err.message)}});
 $("#refresh").addEventListener("click",async()=>{try{await api("/alerts/evaluate");await refresh();message("Portfolio and alert checks refreshed.")}catch(e){message(e.message)}});
@@ -22,3 +30,8 @@ $("#enable-notifications").addEventListener("click",async()=>{if(!("Notification
 $("#notification-items").addEventListener("click",async e=>{const b=e.target.closest("[data-read]");if(!b)return;try{await api("/notifications/"+Number(b.dataset.read)+"/read",{method:"POST"});await loadNotifications()}catch(err){message(err.message)}});
 if("serviceWorker" in navigator){navigator.serviceWorker.register("/service-worker.js").catch(()=>{});}
 refresh();
+
+$("#refresh-connectors").addEventListener("click",async()=>{try{await loadConnectors();message("Marketplace connection states refreshed.")}catch(e){message(e.message)}});
+$("#godaddy-form").addEventListener("submit",async e=>{e.preventDefault();try{const domains=$("#godaddy-domains").value.split(",").map(x=>x.trim()).filter(Boolean);const r=await api("/connectors/godaddy/availability",{method:"POST",body:JSON.stringify({domains})});message("GoDaddy read-only check completed: "+r.results_saved+" records saved.");await refresh()}catch(err){message(err.message)}});
+$("#afternic-form").addEventListener("submit",async e=>{e.preventDefault();try{const limit=Number($("#afternic-limit").value);const r=await api("/connectors/afternic/portfolio-sync?limit="+limit,{method:"POST"});message("Afternic read-only sync completed: "+r.results_saved+" records saved.");await refresh()}catch(err){message(err.message)}});
+$("#sedo-form").addEventListener("submit",async e=>{e.preventDefault();try{const q=$("#sedo-query").value;const r=await api("/connectors/sedo/search?q="+encodeURIComponent(q),{method:"POST"});message("Sedo search completed: "+r.results_saved+" records saved.");await refresh()}catch(err){message(err.message)}});
