@@ -25,3 +25,19 @@ class MarketEvidence(SQLModel, table=True):
     observed_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     is_synthetic: bool = False
     source_reference: str | None = None
+class WatchlistRecord(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    domain: str = Field(index=True, unique=True)
+    target_buy_price_usd: float | None = None
+    target_sell_price_usd: float | None = None
+    active: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class AgentMemory(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    memory_key: str = Field(index=True, unique=True)
+    category: str = Field(index=True)
+    content: str
+    source_reference: str | None = None
+    confidence: str = "unverified"
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
