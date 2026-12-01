@@ -1,0 +1,22 @@
+services:
+  domain-sentinel:
+    build: .
+    image: domain-sentinel:local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      EXECUTION_MODE: paper
+      ALLOW_LIVE_TRADING: "false"
+      PAPER_CAPITAL_USD: "5"
+      DATABASE_URL: sqlite:////data/domain_sentinel.db
+    volumes:
+      - sentinel-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  sentinel-data:
