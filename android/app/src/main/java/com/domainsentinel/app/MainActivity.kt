@@ -175,7 +175,8 @@ internal fun SentinelScreen(viewModel: SentinelViewModel) {
                     onClick = {
                         viewModel.addDomain(newDomain, askingPrice)
                         if (newDomain.isNotBlank() &&
-                            (askingPrice.isBlank() || askingPrice.toDoubleOrNull()?.let { it >= 0.0 } == true) &&
+                            (askingPrice.isBlank() || askingPrice.toDoubleOrNull()?.let { it.isFinite() && it >= 0.0 } == true) &&
+                            newDomain.trim().length >= 3 &&
                             state.apiUrl.startsWith("https://")
                         ) {
                             showAdd = false
