@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.domainsentinel.network.DomainItem
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -88,6 +89,9 @@ class SentinelViewModel(
                     )
                 }
             } catch (cancelled: CancellationException) {
+                if (activeRequest === currentCoroutineContext()[Job]) {
+                    _uiState.update { it.copy(isLoading = false) }
+                }
                 throw cancelled
             } catch (_: Exception) {
                 _uiState.update { it.copy(isLoading = false, error = SentinelError.ADD_FAILED) }
@@ -126,6 +130,9 @@ class SentinelViewModel(
                 )
             }
         } catch (cancelled: CancellationException) {
+            if (activeRequest === currentCoroutineContext()[Job]) {
+                _uiState.update { it.copy(isLoading = false) }
+            }
             throw cancelled
         } catch (_: Exception) {
             _uiState.update {
