@@ -1,4 +1,4 @@
-const CACHE = "domain-sentinel-shell-v3";
+const CACHE = "domain-sentinel-shell-v4";
 const SHELL = ["/", "/assets/styles.css", "/assets/app.js", "/assets/manifest.webmanifest", "/assets/icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
