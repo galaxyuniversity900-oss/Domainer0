@@ -4,7 +4,7 @@
 
 - Repository: `galaxyuniversity900-oss/Domainer0`
 - Branch: `feature/android-native-client`
-- Snapshot commit: `c7f3dced2db60c9d65b4cfd492498391561d165a`
+- Snapshot commit before Round 2: `c7f3dced2db60c9d65b4cfd492498391561d165a`; Round 2 commits are recorded in Git history.
 - Inventory method: GitHub recursive tree API; tree reported `truncated=false`.
 - Provenance rule: `BASELINE-UNREVIEWED` means present in the inspected branch snapshot but not re-emitted in this round. It does not claim that the file is correct or tested. Files created/changed in this round are separately labeled `CHANGED`.
 
@@ -17,13 +17,14 @@
 | `.github/workflows/ci.yml` | BASELINE-UNREVIEWED |
 | `Dockerfile` | BASELINE-UNREVIEWED |
 | `README.md` | BASELINE-UNREVIEWED |
-| `android/app/build.gradle.kts` | BASELINE-UNREVIEWED |
+| `android/app/build.gradle.kts` | CHANGED: migrated dependency/plugin declarations to version catalog |
 | `android/app/proguard-rules.pro` | BASELINE-UNREVIEWED |
 | `android/app/src/main/AndroidManifest.xml` | BASELINE-UNREVIEWED |
 | `android/app/src/main/java/com/domainsentinel/app/MainActivity.kt` | BASELINE-UNREVIEWED |
-| `android/build.gradle.kts` | BASELINE-UNREVIEWED |
+| `android/build.gradle.kts` | CHANGED: plugin aliases now use version catalog |
 | `android/gradle.properties` | BASELINE-UNREVIEWED |
-| `android/settings.gradle.kts` | BASELINE-UNREVIEWED |
+| `android/gradle/libs.versions.toml` | CHANGED: newly created centralized plugin/dependency catalog |
+| `android/settings.gradle.kts` | CHANGED: normalized repository and module settings; default libs catalog discovery retained |
 | `app/__init__.py` | BASELINE-UNREVIEWED |
 | `app/agent.py` | BASELINE-UNREVIEWED |
 | `app/config.py` | BASELINE-UNREVIEWED |
@@ -65,8 +66,8 @@
 | `windows/MainWindow.xaml` | BASELINE-UNREVIEWED |
 | `windows/MainWindow.xaml.cs` | BASELINE-UNREVIEWED |
 
-Total tracked files in snapshot: 52.
+Total tracked files in Round 1 snapshot: 52; Round 2 adds `android/gradle/libs.versions.toml` (current inventory: 53).
 
 ## Scope of this round
 
-Only inventory and capability documentation are emitted. Build-file assembly is queued for the next round after the project graph and current Android module build files are reviewed. No source code or dependency versions are silently changed in this round.
+Round 1 emitted capability documentation and the baseline inventory. Round 2 changed only Android Gradle build configuration and this inventory: plugin/dependency versions were centralized in `android/gradle/libs.versions.toml`; the project remains a single `:app` module. This is not yet a multi-module decomposition. No app source files were re-emitted.
