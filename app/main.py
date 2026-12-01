@@ -13,6 +13,7 @@ from app.decision import evaluate_domain
 from app.db import init_db, session_scope
 from app.models import DomainRecord, AuditEvent, MarketEvidence, WatchlistRecord, AgentMemory, NotificationRecord
 from app.connectors.registry import available_connectors
+from app.agent import analyze_domain, forecast_domain_price
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -218,6 +219,35 @@ def evaluate_alerts(session: Session = Depends(session_scope)):
     return {"triggered": triggered, "new_in_app_notifications": created_notifications,
             "notification_delivery": "in_app_only", "external_push_configured": False,
             "live_actions_enabled": False}
+
+
+@app.get("/agent/analyze/{name}")
+def agent_analyze_domain(name: str, session: Session = Depends(session_scope)):
+    try:
+        normalized = normalize_domain(name)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
+    evidence = session.exec(select(MarketEvidence).where(MarketEvidence.domain == normalized)).all()
+    report = analyze_domain(normalized, evidence, settings.paper_capital_usd)
+    session.add(AuditEvent(event_type="agent.analysis_completed", subject=normalized,
+        detail=f"Local evidence analysis; records={report['evidence']['total_non_synthetic_records']}"))
+    session.commit()
+    return report
+
+
+@app.get("/agent/forecast/{name}")
+def agent_forecast_domain(name: str, horizon_days: int = 30, session: Session = Depends(session_scope)):
+    try:
+        normalized = normalize_domain(name)
+        report = forecast_domain_price(normalized,
+            session.exec(select(MarketEvidence).where(MarketEvidence.domain == normalized)).all(),
+            horizon_days=horizon_days)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
+    session.add(AuditEvent(event_type="agent.forecast_requested", subject=normalized,
+        detail=f"Forecast status={report['status']}; horizon={horizon_days} days"))
+    session.commit()
+    return report
 
 @app.post("/agent/memory")
 def save_agent_memory(payload: MemoryInput, session: Session = Depends(session_scope)):
