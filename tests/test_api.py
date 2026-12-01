@@ -63,6 +63,12 @@ def test_watchlist_and_manual_alert(client):
     assert result.status_code == 200
     match = [x for x in result.json()["triggered"] if x["domain"] == name]
     assert match and match[0]["automated_purchase"] is False
+    notifications = client.get("/notifications", params={"unread_only": True})
+    assert notifications.status_code == 200
+    own = [x for x in notifications.json() if x["notification_type"] == "buy_price_watch" and name in x["title"]]
+    assert own
+    marked = client.post(f"/notifications/{own[0]['id']}/read")
+    assert marked.status_code == 200 and marked.json()["is_read"] is True
 
 def test_agent_memory_is_persisted_and_audited(client):
     payload = {
