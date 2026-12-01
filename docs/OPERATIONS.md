@@ -19,3 +19,10 @@ No payment, bid, purchase, ownership transfer, or live listing mutation is imple
 4. Test against sandbox or fixtures.
 5. Store provenance and observed_at for every record.
 6. Review security and legal requirements before enabling any write capability.
+
+## Device notifications
+- The dashboard requests browser notification permission only after the user presses Enable device alerts.
+- When permission is granted, the open dashboard polls the in-app notification store every 60 seconds and can display new browser notifications.
+- This is not background push: notifications are not delivered while the app/browser is closed. A push service, VAPID keys and an explicit provider setup would be required for that.
+- The app never changes Android, Windows, browser, GitHub or email notification settings on the user's behalf.
+- GitHub Actions run notifications remain controlled by the user's GitHub account notification settings.
