@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Literal
 from fastapi import FastAPI, HTTPException, Depends
@@ -7,15 +8,33 @@ from app.config import settings
 from app.valuation import normalize_domain, baseline_valuation
 from app.decision import evaluate_domain
 from app.db import init_db, session_scope
-from app.models import DomainRecord, AuditEvent, MarketEvidence
+from app.models import DomainRecord, AuditEvent, MarketEvidence, WatchlistRecord, AgentMemory
 from app.connectors.registry import available_connectors
 
-app = FastAPI(title=settings.app_name, version="0.3.0",
-    description="Paper-only domain intelligence API. Live transactions are disabled.")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    yield
+
+app = FastAPI(title=settings.app_name, version="0.4.0",
+    description="Paper-only domain intelligence API. Live transactions are disabled.",
+    lifespan=lifespan)
 
 class DomainInput(BaseModel):
     name: str = Field(min_length=3, max_length=253)
     asking_price_usd: float | None = Field(default=None, ge=0)
+
+class WatchlistInput(BaseModel):
+    domain: str = Field(min_length=3, max_length=253)
+    target_buy_price_usd: float | None = Field(default=None, ge=0)
+    target_sell_price_usd: float | None = Field(default=None, ge=0)
+
+class MemoryInput(BaseModel):
+    memory_key: str = Field(min_length=1, max_length=120)
+    category: str = Field(min_length=1, max_length=80)
+    content: str = Field(min_length=1, max_length=5000)
+    source_reference: str | None = Field(default=None, max_length=2048)
+    confidence: Literal["verified", "supported", "unverified", "synthetic"] = "unverified"
 
 class EvidenceInput(BaseModel):
     domain: str = Field(min_length=3, max_length=253)
@@ -27,10 +46,6 @@ class EvidenceInput(BaseModel):
     source_reference: str | None = Field(default=None, max_length=255)
     observed_at: datetime | None = None
     is_synthetic: bool = False
-
-@app.on_event("startup")
-def startup() -> None:
-    init_db()
 
 @app.get("/health")
 def health():
@@ -130,3 +145,65 @@ async def demo_market_search(q: str):
     connector = available_connectors()["demo"]
     records = await connector.search(q)
     return {"mode": "synthetic_demo", "results": [record.__dict__ for record in records]}
+
+@app.post("/watchlist")
+def add_watchlist(payload: WatchlistInput, session: Session = Depends(session_scope)):
+    try:
+        domain = normalize_domain(payload.domain)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
+    exists = session.exec(select(DomainRecord).where(DomainRecord.name == domain)).first()
+    if exists is None:
+        raise HTTPException(404, "Add the domain to the portfolio before watching it")
+    current = session.exec(select(WatchlistRecord).where(WatchlistRecord.domain == domain)).first()
+    if current:
+        raise HTTPException(409, "Domain already exists in watchlist")
+    row = WatchlistRecord(domain=domain, target_buy_price_usd=payload.target_buy_price_usd,
+        target_sell_price_usd=payload.target_sell_price_usd)
+    session.add(row)
+    session.add(AuditEvent(event_type="watchlist.created", subject=domain, detail="Watch rule created"))
+    session.commit()
+    session.refresh(row)
+    return row
+
+@app.get("/watchlist")
+def get_watchlist(session: Session = Depends(session_scope)):
+    return session.exec(select(WatchlistRecord).order_by(WatchlistRecord.created_at.desc())).all()
+
+@app.get("/alerts/evaluate")
+def evaluate_alerts(session: Session = Depends(session_scope)):
+    rules = session.exec(select(WatchlistRecord).where(WatchlistRecord.active == True)).all()
+    triggered = []
+    for rule in rules:
+        domain_row = session.exec(select(DomainRecord).where(DomainRecord.name == rule.domain)).first()
+        if domain_row and rule.target_buy_price_usd is not None and domain_row.asking_price_usd is not None:
+            if domain_row.asking_price_usd <= rule.target_buy_price_usd:
+                triggered.append({"domain": rule.domain, "type": "buy_price_watch",
+                    "asking_price_usd": domain_row.asking_price_usd,
+                    "target_buy_price_usd": rule.target_buy_price_usd,
+                    "action": "notify_for_manual_review", "automated_purchase": False})
+    return {"triggered": triggered, "notification_delivery": "not_configured",
+            "live_actions_enabled": False}
+
+@app.post("/agent/memory")
+def save_agent_memory(payload: MemoryInput, session: Session = Depends(session_scope)):
+    row = session.exec(select(AgentMemory).where(AgentMemory.memory_key == payload.memory_key)).first()
+    if row is None:
+        row = AgentMemory(memory_key=payload.memory_key, category=payload.category,
+            content=payload.content, source_reference=payload.source_reference, confidence=payload.confidence)
+    else:
+        row.category = payload.category
+        row.content = payload.content
+        row.source_reference = payload.source_reference
+        row.confidence = payload.confidence
+        row.updated_at = datetime.now(timezone.utc)
+    session.add(row)
+    session.add(AuditEvent(event_type="agent.memory_updated", subject=payload.memory_key,
+        detail=f"Memory updated; confidence={payload.confidence}"))
+    session.commit()
+    session.refresh(row)
+    return row
+
+@app.get("/agent/memory")
+def list_agent_memory(session: Session = Depends(session_scope)):
+    return session.exec(select(AgentMemory).order_by(AgentMemory.updated_at.desc())).all()
