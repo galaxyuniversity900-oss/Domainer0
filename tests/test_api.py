@@ -81,3 +81,9 @@ def test_agent_memory_is_persisted_and_audited(client):
     listed = client.get("/agent/memory")
     assert listed.status_code == 200
     assert any(x["memory_key"] == payload["memory_key"] for x in listed.json())
+
+def test_web_dashboard_is_served_same_origin(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "DOMAIN SENTINEL" in response.text
+    assert client.get("/assets/styles.css").status_code == 200
