@@ -52,6 +52,7 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.lifecycle.runtime.ktx)
     implementation(libs.coroutines.android)
+    implementation(project(":core:network"))
 
     debugImplementation(libs.compose.ui.tooling)
     testImplementation(libs.junit4)
