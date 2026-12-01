@@ -22,7 +22,7 @@ def backup_database(source: Path, destination_dir: Path) -> tuple[Path, str]:
     if not source.is_file():
         raise FileNotFoundError(source)
     destination_dir.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     destination = destination_dir / f"domain_sentinel_{stamp}.sqlite3"
     with sqlite3.connect(f"file:{source}?mode=ro", uri=True) as src, sqlite3.connect(destination) as dst:
         src.backup(dst)
