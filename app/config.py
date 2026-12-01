@@ -1,4 +1,4 @@
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
@@ -19,6 +19,16 @@ class Settings(BaseSettings):
     ollama_timeout_seconds: int = 45
     market_monitor_enabled: bool = False
     market_monitor_interval_seconds: int = 21600
+    @field_validator("godaddy_api_key", "afternic_api_key", "afternic_api_secret", "sedo_sign_key", mode="before")
+    @classmethod
+    def empty_secrets_are_unset(cls, value):
+        return None if value is None or (isinstance(value, str) and not value.strip()) else value
+
+    @field_validator("sedo_partner_id", mode="before")
+    @classmethod
+    def empty_partner_id_is_unset(cls, value):
+        return None if value is None or (isinstance(value, str) and not value.strip()) else value
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 settings = Settings()
