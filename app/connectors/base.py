@@ -6,11 +6,12 @@ class MarketObservation:
     domain: str
     marketplace: str
     observation_type: str
-    price_usd: float | None
+    price: float | None
     source_url: str | None
     observed_at: str
     is_synthetic: bool
     evidence_note: str
+    currency: str = "USD"
 
 class ReadOnlyMarketplaceConnector(Protocol):
     name: str
