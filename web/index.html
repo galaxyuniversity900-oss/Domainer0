@@ -38,6 +38,15 @@
       <article class="panel" id="watchlist"><p class="eyebrow">02 / PRICE DISCIPLINE</p><h2>Watchlist</h2><form id="watch-form" class="stack"><label>Portfolio domain<select id="watch-domain" required><option value="">Select a domain</option></select></label><label>Target buy price · USD<input id="target-buy" type="number" min="0" step="0.01" placeholder="e.g. 5.00"></label><button class="primary" type="submit">Create watch rule</button></form><div id="watch-items" class="list"></div></article>
       <article class="panel" id="notifications"><p class="eyebrow">03 / NOTIFICATION CENTRE</p><div class="notify-head"><h2>Price alerts</h2><button class="quiet" id="enable-notifications" type="button">Enable device alerts</button></div><p class="muted small">In-app alerts only. External push and email delivery are not configured.</p><div id="notification-items" class="list"><p class="empty">No alerts loaded.</p></div></article>
     </section>
+    <section class="panel" id="markets">
+      <div class="section-head"><div><p class="eyebrow">04 / MARKET CONNECTIONS</p><h2>Marketplace radar</h2></div><button class="quiet" id="refresh-connectors" type="button">Check connections ↗</button></div>
+      <div id="connector-items" class="connector-list"><p class="empty">Loading connector status…</p></div>
+      <div class="market-actions">
+        <form id="godaddy-form" class="stack" hidden><label>GoDaddy Auctions · Domains to check<input id="godaddy-domains" placeholder="example.com, sample.net" required></label><button class="primary" type="submit">Run read-only availability check</button></form>
+        <form id="afternic-form" class="stack" hidden><label>Afternic portfolio · Page size<select id="afternic-limit"><option>25</option><option selected>50</option></select></label><button class="primary" type="submit">Sync read-only portfolio</button></form>
+        <form id="sedo-form" class="stack" hidden><label>Sedo · Search keyword<input id="sedo-query" placeholder="connect" required></label><button class="primary" type="submit">Search Sedo inventory</button></form>
+      </div>
+    </section>
     <footer><span>DOMAIN SENTINEL / BUILD 0.4</span><span>Evidence first · Human approval for all financial actions</span></footer>
   </main>
 </body>
