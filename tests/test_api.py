@@ -291,3 +291,34 @@ def test_local_model_adapter_rejects_invalid_json():
             base_url="http://localhost:11434", model="test-model",
             analysis=analysis, transport=httpx.MockTransport(handler)
         ))
+
+
+def test_market_monitor_alerts_are_deduplicated_and_manual_only():
+    from app.models import NotificationRecord
+    from sqlmodel import Session, select
+    from app.db import engine
+    from scripts.market_monitor import _manual_alert
+    domain = "monitor-alert-dedupe.example"
+    direction = "market price at/below buy target"
+    with Session(engine) as session:
+        first = _manual_alert(session, domain, direction, 4.0, 5.0)
+        session.commit()
+        second = _manual_alert(session, domain, direction, 4.0, 5.0)
+        session.commit()
+        assert first is True
+        assert second is False
+        rows = session.exec(select(NotificationRecord).where(
+            NotificationRecord.title == f"Marketplace threshold reached: {domain}"
+        )).all()
+        assert len(rows) == 1
+        assert rows[0].notification_type == "market_price_watch"
+        assert "manual-review" in rows[0].body
+
+
+def test_market_monitor_exits_safely_when_disabled():
+    import asyncio
+    from app.config import settings
+    from scripts.market_monitor import run
+    if settings.market_monitor_enabled:
+        pytest.skip("Monitor explicitly enabled in this environment")
+    asyncio.run(run(60, once=True))
