@@ -1,0 +1,13 @@
+{
+  "name": "DOMAIN SENTINEL",
+  "short_name": "Sentinel",
+  "description": "Domain investment research and portfolio intelligence.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#171a16",
+  "theme_color": "#171a16",
+  "icons": [
+    {"src": "/assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
