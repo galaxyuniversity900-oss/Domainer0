@@ -1,7 +1,10 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 from datetime import datetime, timezone
 from typing import Literal
 from fastapi import FastAPI, HTTPException, Depends
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sqlmodel import Session, select
 from app.config import settings
@@ -19,6 +22,18 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title=settings.app_name, version="0.4.0",
     description="Paper-only domain intelligence API. Live transactions are disabled.",
     lifespan=lifespan)
+
+WEB_DIR = Path(__file__).resolve().parent.parent / "web"
+if WEB_DIR.exists():
+    app.mount("/assets", StaticFiles(directory=WEB_DIR), name="assets")
+
+@app.get("/", include_in_schema=False)
+def web_dashboard():
+    index = WEB_DIR / "index.html"
+    if not index.exists():
+        raise HTTPException(404, "Web dashboard is not installed")
+    return FileResponse(index)
+
 
 class DomainInput(BaseModel):
     name: str = Field(min_length=3, max_length=253)
