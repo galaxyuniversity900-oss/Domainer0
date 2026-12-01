@@ -114,3 +114,21 @@ def test_godaddy_connector_fails_closed_without_credentials(client):
         pytest.skip("GoDaddy API key configured in this environment")
     response = client.post("/connectors/godaddy/availability", json={"domains": ["example.com"]})
     assert response.status_code == 503
+
+def test_afternic_prices_are_normalized_from_micro_units():
+    from app.connectors.afternic import parse_portfolio_response
+    result = parse_portfolio_response({"domains": [{
+        "name": "portfolio-example.com", "buynowPrice": 500000000,
+        "listStatus": "ACTIVE", "updatedAt": "2026-11-30T12:00:00Z"
+    }]})
+    assert len(result) == 1
+    assert result[0].price_usd == 500.0
+    assert result[0].marketplace == "Afternic"
+    assert result[0].is_synthetic is False
+
+def test_afternic_connector_fails_closed_without_credentials(client):
+    from app.config import settings
+    if settings.afternic_api_key and settings.afternic_api_secret:
+        pytest.skip("Afternic API credentials configured in this environment")
+    response = client.post("/connectors/afternic/portfolio-sync")
+    assert response.status_code == 503
