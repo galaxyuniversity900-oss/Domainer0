@@ -8,6 +8,7 @@ WORKDIR /app
 COPY pyproject.toml ./
 COPY app ./app
 COPY web ./web
+COPY scripts ./scripts
 
 RUN pip install --no-cache-dir . \
     && useradd --system --uid 10001 --create-home sentinel \
