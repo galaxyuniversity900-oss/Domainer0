@@ -322,3 +322,34 @@ def test_market_monitor_exits_safely_when_disabled():
     if settings.market_monitor_enabled:
         pytest.skip("Monitor explicitly enabled in this environment")
     asyncio.run(run(60, once=True))
+
+
+def test_empty_marketplace_secrets_are_normalized_to_none():
+    from app.config import Settings
+    config = Settings(_env_file=None, godaddy_api_key="", afternic_api_key=" ",
+                      afternic_api_secret="", sedo_sign_key="", sedo_partner_id="")
+    assert config.godaddy_api_key is None
+    assert config.afternic_api_key is None
+    assert config.afternic_api_secret is None
+    assert config.sedo_sign_key is None
+    assert config.sedo_partner_id is None
+
+
+def test_market_monitor_alert_helper_initializes_and_deduplicates():
+    from app.db import engine, init_db
+    from app.models import NotificationRecord
+    from scripts.market_monitor import _manual_alert
+    from sqlmodel import Session, select
+    init_db()
+    domain = "monitor-alert-helper.example"
+    with Session(engine) as session:
+        assert _manual_alert(session, domain, "at/below buy target", 3.0, 5.0) is True
+        session.commit()
+        assert _manual_alert(session, domain, "at/below buy target", 3.0, 5.0) is False
+        session.commit()
+        rows = session.exec(select(NotificationRecord).where(
+            NotificationRecord.title == f"Marketplace threshold reached: {domain}"
+        )).all()
+        assert len(rows) == 1
+        assert rows[0].notification_type == "market_price_watch"
+        assert rows[0].severity == "notice"
