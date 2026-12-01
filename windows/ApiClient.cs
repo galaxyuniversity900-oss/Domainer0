@@ -1,6 +1,7 @@
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace DomainSentinel;
 
@@ -43,5 +44,5 @@ public sealed class ApiClient : IDisposable
 
     public void Dispose() => _http.Dispose();
 
-    private sealed record DomainDto(int Id, string Name, double? AskingPriceUsd);
+    private sealed record DomainDto(int Id, string Name, [property: JsonPropertyName("asking_price_usd")] double? AskingPriceUsd);
 }
