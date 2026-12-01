@@ -14,7 +14,8 @@ Domain investment research and portfolio intelligence. The current delivery is a
 - Persistent, auditable agent memory records; this is structured memory storage, not yet an autonomous LLM agent.
 - Responsive Web dashboard served from the same origin.
 - Installable PWA manifest, app icon and offline shell. API/portfolio data are deliberately not cached by the service worker.
-- GitHub Actions CI for compile/test and scheduled daily checks.
+- GoDaddy Auctions and Afternic read-only connectors (server-side credentials required); Sedo and Atom access gates documented.
+- GitHub Actions CI for JavaScript syntax, Python compile/tests and scheduled daily checks.
 
 ## Local development
 ```bash
@@ -44,4 +45,4 @@ python -m compileall -q app tests
 - API connectors require verified official API access, eligibility, terms and least-privilege read-only credentials before implementation.
 - Web dashboard currently assumes a trusted local deployment; authentication, user accounts and remote exposure hardening are still required before internet deployment.
 
-See `docs/IMPLEMENTATION_SPEC.md` and `docs/OPERATIONS.md`.
+See `docs/IMPLEMENTATION_SPEC.md`, `docs/OPERATIONS.md` and `docs/MARKETPLACE_ACCESS.md`.
