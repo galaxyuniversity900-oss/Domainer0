@@ -26,3 +26,13 @@ No payment, bid, purchase, ownership transfer, or live listing mutation is imple
 - This is not background push: notifications are not delivered while the app/browser is closed. A push service, VAPID keys and an explicit provider setup would be required for that.
 - The app never changes Android, Windows, browser, GitHub or email notification settings on the user's behalf.
 - GitHub Actions run notifications remain controlled by the user's GitHub account notification settings.
+
+## Optional local LLM commentary (Ollama)
+
+The local model adapter is disabled by default. It accepts only `localhost` or loopback HTTP endpoints, sends a compact evidence summary (not raw source instructions), requests JSON output, validates the response schema, and labels all output advisory/unverified. Enable it only after installing Ollama on the same host and pulling a compatible model:
+
+```bash
+ollama pull qwen2.5:3b-instruct
+```
+
+Then set `LOCAL_LLM_ENABLED=true`, `OLLAMA_BASE_URL=http://127.0.0.1:11434`, and `OLLAMA_MODEL=qwen2.5:3b-instruct` in the server environment and restart the API. In Docker, `127.0.0.1` refers to the container; configure an Ollama service on the same private Docker network before enabling it. The adapter does not download models automatically and never performs marketplace or financial actions.
