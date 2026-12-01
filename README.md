@@ -64,3 +64,13 @@ python -m compileall -q app tests
 - Web dashboard currently assumes a trusted local deployment; authentication, user accounts and remote exposure hardening are still required before internet deployment.
 
 See `docs/IMPLEMENTATION_SPEC.md`, `docs/OPERATIONS.md` and `docs/MARKETPLACE_ACCESS.md`.
+
+## Optional local LLM commentary (Ollama)
+
+The local model adapter is disabled by default. It accepts only `localhost` or loopback HTTP endpoints, sends a compact evidence summary (not raw source instructions), requests JSON output, validates the response schema, and labels all output advisory/unverified. Enable it only after installing Ollama on the same host and pulling a compatible model:
+
+```bash
+ollama pull qwen2.5:3b-instruct
+```
+
+Then set `LOCAL_LLM_ENABLED=true`, `OLLAMA_BASE_URL=http://127.0.0.1:11434`, and `OLLAMA_MODEL=qwen2.5:3b-instruct` in the server environment and restart the API. In Docker, `127.0.0.1` refers to the container; configure an Ollama service on the same private Docker network before enabling it. The adapter does not download models automatically and never performs marketplace or financial actions.
