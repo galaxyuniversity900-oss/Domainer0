@@ -55,7 +55,6 @@ private fun SentinelScreen(initialUrl: String, saveUrl: (String) -> Unit) {
     val apiResponseReceived = stringResource(R.string.api_response_received)
     val connectionFailed = stringResource(R.string.connection_failed)
     val useHttps = stringResource(R.string.use_https)
-    if (connected.isEmpty()) connected = notConnected
 
     suspend fun refresh() {
         loading = true
@@ -102,7 +101,7 @@ private fun SentinelScreen(initialUrl: String, saveUrl: (String) -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(connected, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                        Text(connected.ifEmpty { notConnected }, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                         Button(onClick = { scope.launch { refresh() } }, enabled = !loading) {
                             Text(stringResource(if (loading) R.string.checking else R.string.connect_refresh))
                         }
