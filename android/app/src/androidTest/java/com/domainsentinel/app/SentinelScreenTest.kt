@@ -14,14 +14,19 @@ class SentinelScreenTest {
     val compose = createComposeRule()
 
     private class FakeDomainRepository : DomainRepository {
+        private val records = mutableListOf(DomainItem(7, "example.com", 5.0))
+
         override suspend fun health(baseUrl: String) = "ok"
-        override suspend fun domains(baseUrl: String) =
-            listOf(DomainItem(7, "example.com", 5.0))
+        override suspend fun domains(baseUrl: String) = records.toList()
         override suspend fun addDomain(
             baseUrl: String,
             name: String,
             askingPrice: Double?
-        ) = DomainItem(8, name, askingPrice)
+        ): DomainItem {
+            val item = DomainItem(records.size + 8, name, askingPrice)
+            records.add(item)
+            return item
+        }
     }
 
     private fun viewModel() = SentinelViewModel(
@@ -37,9 +42,8 @@ class SentinelScreenTest {
         compose.onNodeWithText("PAPER ONLY").assertIsDisplayed()
         compose.onNodeWithText("Connect / Refresh").performClick()
         compose.waitUntil(timeoutMillis = 5_000) {
-            compose.onAllNodes(
-                androidx.compose.ui.test.hasText("example.com")
-            ).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(androidx.compose.ui.test.hasText("example.com"))
+                .fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("example.com").assertIsDisplayed()
     }
@@ -55,16 +59,15 @@ class SentinelScreenTest {
     }
 
     @Test
-    fun addDomainDialogAcceptsDomainInput() {
+    fun addDomainDialogSubmitsAndDisplaysNewDomain() {
         compose.setContent { SentinelScreen(viewModel()) }
 
         compose.onNodeWithText("＋ DOMAIN").performClick()
         compose.onNodeWithText("example.com").performTextInput("sample.com")
         compose.onNodeWithText("Save").performClick()
         compose.waitUntil(timeoutMillis = 5_000) {
-            compose.onAllNodes(
-                androidx.compose.ui.test.hasText("sample.com")
-            ).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(androidx.compose.ui.test.hasText("sample.com"))
+                .fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("sample.com").assertIsDisplayed()
     }
