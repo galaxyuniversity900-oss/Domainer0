@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     allow_live_trading: bool = False
     godaddy_api_key: SecretStr | None = None
     godaddy_customer_id: str = "MY"
+    afternic_api_key: SecretStr | None = None
+    afternic_api_secret: SecretStr | None = None
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 settings = Settings()
