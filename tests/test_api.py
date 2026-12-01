@@ -87,3 +87,10 @@ def test_web_dashboard_is_served_same_origin(client):
     assert response.status_code == 200
     assert "DOMAIN SENTINEL" in response.text
     assert client.get("/assets/styles.css").status_code == 200
+
+def test_pwa_manifest_icon_and_service_worker(client):
+    assert client.get("/assets/manifest.webmanifest").status_code == 200
+    assert client.get("/assets/icon.svg").status_code == 200
+    worker = client.get("/service-worker.js")
+    assert worker.status_code == 200
+    assert worker.headers.get("service-worker-allowed") == "/"
