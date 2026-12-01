@@ -163,3 +163,64 @@ def test_marketplace_registry_reports_unconfigured_providers(client):
     names = {item["name"] for item in response.json()["connectors"]}
     assert {"demo", "godaddy_auctions", "afternic", "sedo", "atom"}.issubset(names)
     assert all("configured" in item for item in response.json()["connectors"])
+
+
+def test_agent_analysis_refuses_to_invent_completed_sale_value(client):
+    name = "agent-no-sales-evidence.example"
+    response = client.get(f"/agent/analyze/{name}")
+    assert response.status_code == 200
+    report = response.json()
+    assert report["valuation"]["estimated_value_usd"] is None
+    assert report["valuation"]["confidence"] == "very_low"
+    assert report["strategy"]["buy_target_usd"] is None
+    assert report["strategy"]["sell_target_usd"] is None
+    assert report["live_actions_enabled"] is False
+
+
+def test_agent_analysis_uses_only_verified_usd_completed_sales(client):
+    name = "agent-completed-sale-evidence.example"
+    evidence = client.post("/evidence", json={
+        "domain": name, "marketplace": "test-market",
+        "evidence_type": "completed_sale", "price": 120.0,
+        "currency": "USD", "source_reference": "verified-fixture-001",
+        "is_synthetic": False
+    })
+    assert evidence.status_code == 200
+    report = client.get(f"/agent/analyze/{name}").json()
+    assert report["valuation"]["estimated_value_usd"] == 120.0
+    assert report["valuation"]["basis"] == "median_verified_usd_completed_sales_for_exact_domain"
+    assert report["strategy"]["buy_target_usd"] == 5.0
+    assert report["strategy"]["sell_target_usd"] == 180.0
+
+
+def test_agent_forecast_requires_minimum_history(client):
+    name = "agent-forecast-insufficient.example"
+    response = client.get(f"/agent/forecast/{name}")
+    assert response.status_code == 200
+    assert response.json()["status"] == "insufficient_data"
+    assert response.json()["forecast_usd"] is None
+
+
+def test_agent_forecast_is_experimental_and_never_a_trade_instruction(client):
+    from datetime import datetime, timedelta, timezone
+    name = "agent-forecast-history.example"
+    now = datetime.now(timezone.utc)
+    for days_ago, price in [(30, 10.0), (15, 12.0), (0, 14.0)]:
+        response = client.post("/evidence", json={
+            "domain": name, "marketplace": "test-market",
+            "evidence_type": "asking_price", "price": price, "currency": "USD",
+            "source_reference": f"forecast-fixture-{days_ago}",
+            "observed_at": (now - timedelta(days=days_ago)).isoformat(),
+            "is_synthetic": False
+        })
+        assert response.status_code == 200
+    report = client.get(f"/agent/forecast/{name}", params={"horizon_days": 30}).json()
+    assert report["status"] == "experimental_linear_projection"
+    assert report["direction"] == "up"
+    assert report["confidence"] == "very_low"
+    assert report["live_actions_enabled"] is False
+
+
+def test_agent_forecast_rejects_out_of_range_horizon(client):
+    name = "agent-forecast-horizon.example"
+    assert client.get(f"/agent/forecast/{name}", params={"horizon_days": 365}).status_code == 422
