@@ -1,3 +1,4 @@
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
@@ -6,6 +7,8 @@ class Settings(BaseSettings):
     paper_capital_usd: float = 5.0
     execution_mode: str = "paper"
     allow_live_trading: bool = False
+    godaddy_api_key: SecretStr | None = None
+    godaddy_customer_id: str = "MY"
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 settings = Settings()
