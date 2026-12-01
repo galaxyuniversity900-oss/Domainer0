@@ -50,3 +50,28 @@ def test_market_evidence_requires_provenance(client):
     listed = client.get("/evidence/evidence-check.example")
     assert listed.status_code == 200
     assert len(listed.json()) >= 1
+
+def test_watchlist_and_manual_alert(client):
+    name = "sentinel-watch-alert.example"
+    added = client.post("/domains", json={"name": name, "asking_price_usd": 4.0})
+    assert added.status_code in (200, 409)
+    watched = client.post("/watchlist", json={
+        "domain": name, "target_buy_price_usd": 5.0, "target_sell_price_usd": 50.0
+    })
+    assert watched.status_code in (200, 409)
+    result = client.get("/alerts/evaluate")
+    assert result.status_code == 200
+    match = [x for x in result.json()["triggered"] if x["domain"] == name]
+    assert match and match[0]["automated_purchase"] is False
+
+def test_agent_memory_is_persisted_and_audited(client):
+    payload = {
+        "memory_key": "market-data-policy-test", "category": "policy",
+        "content": "Completed sales must retain source provenance.",
+        "source_reference": "docs/IMPLEMENTATION_SPEC.md", "confidence": "supported"
+    }
+    saved = client.post("/agent/memory", json=payload)
+    assert saved.status_code == 200
+    listed = client.get("/agent/memory")
+    assert listed.status_code == 200
+    assert any(x["memory_key"] == payload["memory_key"] for x in listed.json())
