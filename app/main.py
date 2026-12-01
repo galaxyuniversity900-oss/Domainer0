@@ -321,3 +321,26 @@ async def afternic_portfolio_sync(limit: int = 50, offset: int = 0, session: Ses
         session.commit()
     return {"marketplace": "Afternic", "read_only": True, "results_saved": saved,
         "results": [item.__dict__ for item in observations], "listing_changes_enabled": False}
+
+@app.post("/connectors/sedo/search")
+async def sedo_search(q: str, tld: str = "%", result_size: int = 25, session: Session = Depends(session_scope)):
+    connector = available_connectors().get("sedo")
+    if connector is None:
+        raise HTTPException(503, "Sedo API partner credentials are not configured or not approved.")
+    try:
+        observations = await connector.search(q, tld=tld, result_size=result_size)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
+    except Exception as exc:
+        raise HTTPException(502, f"Sedo read-only API request failed: {type(exc).__name__}")
+    for item in observations:
+        session.add(MarketEvidence(domain=item.domain, marketplace=item.marketplace,
+            evidence_type="asking_price", price=item.price, currency=item.currency,
+            source_url=item.source_url, observed_at=datetime.fromisoformat(item.observed_at),
+            is_synthetic=False, source_reference=item.evidence_note[:255]))
+        session.add(AuditEvent(event_type="market.sedo_searched", subject=item.domain,
+            detail=item.evidence_note))
+    if observations:
+        session.commit()
+    return {"marketplace": "Sedo", "read_only": True, "results_saved": len(observations),
+        "results": [item.__dict__ for item in observations], "listing_changes_enabled": False}
