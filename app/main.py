@@ -283,7 +283,7 @@ async def godaddy_availability(payload: GoDaddyAvailabilityInput, session: Sessi
         raise HTTPException(502, f"GoDaddy read-only API request failed: {type(exc).__name__}")
     saved = 0
     for item in observations:
-        evidence_type = "current_bid" if item.price_usd is not None else "availability_check"
+        evidence_type = "current_bid" if item.price is not None else "availability_check"
         session.add(MarketEvidence(domain=item.domain, marketplace=item.marketplace,
             evidence_type=evidence_type, price=item.price_usd, currency="USD",
             source_url=item.source_url, observed_at=datetime.fromisoformat(item.observed_at),
