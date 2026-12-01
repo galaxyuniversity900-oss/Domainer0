@@ -224,3 +224,70 @@ def test_agent_forecast_is_experimental_and_never_a_trade_instruction(client):
 def test_agent_forecast_rejects_out_of_range_horizon(client):
     name = "agent-forecast-horizon.example"
     assert client.get(f"/agent/forecast/{name}", params={"horizon_days": 365}).status_code == 422
+
+
+def test_local_model_is_disabled_by_default(client):
+    from app.config import settings
+    if settings.local_llm_enabled:
+        pytest.skip("Local model explicitly enabled in this environment")
+    status = client.get("/agent/local-model/status")
+    assert status.status_code == 200
+    assert status.json()["enabled"] is False
+    response = client.post("/agent/local-model/analyze/local-model-disabled.example")
+    assert response.status_code == 503
+
+
+def test_local_model_rejects_non_loopback_endpoint():
+    from app.local_model import validate_local_ollama_url
+    with pytest.raises(ValueError):
+        validate_local_ollama_url("http://example.com:11434")
+    with pytest.raises(ValueError):
+        validate_local_ollama_url("https://127.0.0.1:11434")
+    assert validate_local_ollama_url("http://127.0.0.1:11434") == "http://127.0.0.1:11434"
+
+
+def test_local_model_adapter_validates_structured_output():
+    import asyncio
+    import httpx
+    from app.local_model import generate_local_commentary
+
+    def handler(request):
+        return httpx.Response(200, json={"response": __import__("json").dumps({
+            "summary": "Insufficient evidence for a reliable estimate.",
+            "risks": ["No completed sales."],
+            "missing_evidence": ["Verified comparables."],
+            "manual_checks": ["Check renewal fees."],
+            "recommendation": "research_only"
+        })})
+
+    analysis = {
+        "domain": "local-model-test.example",
+        "evidence": {"completed_sales_usd": 0},
+        "valuation": {"estimated_value_usd": None},
+        "strategy": {"recommendation": "research_only"},
+        "warnings": ["No verified sales."]
+    }
+    result = asyncio.run(generate_local_commentary(
+        base_url="http://127.0.0.1:11434", model="test-model",
+        analysis=analysis, transport=httpx.MockTransport(handler)
+    ))
+    assert result["provider"] == "ollama_local"
+    assert result["analysis"]["recommendation"] == "research_only"
+    assert result["live_actions_enabled"] is False
+
+
+def test_local_model_adapter_rejects_invalid_json():
+    import asyncio
+    import httpx
+    from app.local_model import generate_local_commentary
+
+    def handler(request):
+        return httpx.Response(200, json={"response": "not-json"})
+
+    analysis = {"domain": "bad-model-output.example", "evidence": {}, "valuation": {},
+                "strategy": {}, "warnings": []}
+    with pytest.raises(ValueError):
+        asyncio.run(generate_local_commentary(
+            base_url="http://localhost:11434", model="test-model",
+            analysis=analysis, transport=httpx.MockTransport(handler)
+        ))
