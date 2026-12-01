@@ -20,7 +20,7 @@ def parse_portfolio_response(payload: dict) -> list[MarketObservation]:
             observed = now
         status = str(item.get("listStatus", "unknown"))
         results.append(MarketObservation(domain=domain, marketplace="Afternic",
-            observation_type="asking_price", price_usd=price, source_url=BASE_URL,
+            observation_type="asking_price", price=price, source_url=BASE_URL,
             observed_at=observed, is_synthetic=False,
             evidence_note=f"Afternic portfolio listing status={status}; Buy Now price normalized from micro-units."))
     return results
