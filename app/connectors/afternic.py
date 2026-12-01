@@ -36,9 +36,9 @@ class AfternicPortfolioConnector:
     async def get_portfolio(self, limit: int = 50, offset: int = 0) -> list[MarketObservation]:
         if not 1 <= limit <= 50 or offset < 0:
             raise ValueError("Afternic page size must be 1–50 and offset non-negative")
-        headers = {"User-Agent": "DOMAIN-SENTINEL/0.4", "Accept": "application/json"}
+        headers = {"User-Agent": "DOMAIN-SENTINEL/0.4", "Accept": "application/json", "Authorization": f"sso-key {self._auth[0]}:{self._auth[1]}"}
         params = {"limit": limit, "offset": offset, "order": "NAME_ASC"}
         async with httpx.AsyncClient(timeout=20.0) as client:
-            response = await client.get(BASE_URL, params=params, headers=headers, auth=self._auth)
+            response = await client.get(BASE_URL, params=params, headers=headers)
             response.raise_for_status()
             return parse_portfolio_response(response.json())
