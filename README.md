@@ -1,18 +1,20 @@
 # DOMAIN SENTINEL
 
-Domain investment research and portfolio intelligence — Web, Android and Windows roadmap.
+Domain investment research and portfolio intelligence. The current delivery is a local-first FastAPI service with an installable Web/PWA client; native Android and Windows packages remain planned deliverables.
 
 ## Safety status
 **Paper-only.** Live bids, purchases, payments, ownership transfers and production listing changes are disabled. The USD 5 starting capital is a simulation budget, not a claim that a domain can be acquired at that price.
 
-## Current implementation
-- FastAPI backend with domain create/list and valuation endpoints.
-- SQLite/PostgreSQL persistence through SQLModel.
-- Audit event records for domain creation.
-- Explainable baseline valuation marked **very low confidence**.
-- Synthetic demo connector, explicitly labelled as synthetic (not live marketplace inventory).
-- GitHub Actions CI for compile/test, with a scheduled daily run and run summary.
-- Implementation and operations specifications under docs/.
+## Implemented
+- FastAPI API with domain portfolio, baseline valuation and conservative research-only decision endpoints.
+- SQLite/PostgreSQL persistence via SQLModel.
+- Audit log for portfolio, evidence, watchlist and agent-memory changes.
+- Market evidence records preserving source, marketplace, type, currency, observation time and synthetic status.
+- Watchlist thresholds and deduplicated in-app notifications; no external push/email provider is configured.
+- Persistent, auditable agent memory records; this is structured memory storage, not yet an autonomous LLM agent.
+- Responsive Web dashboard served from the same origin.
+- Installable PWA manifest, app icon and offline shell. API/portfolio data are deliberately not cached by the service worker.
+- GitHub Actions CI for compile/test and scheduled daily checks.
 
 ## Local development
 ```bash
@@ -25,7 +27,9 @@ python -m pip install -e ".[dev]"
 uvicorn app.main:app --reload
 ```
 
-Open http://127.0.0.1:8000/docs.
+Open http://127.0.0.1:8000. API documentation: http://127.0.0.1:8000/docs.
+
+On a supported browser, use the browser's Install App / Add to Home Screen option to install the PWA on Android or Windows. This is not yet a signed native APK or Windows executable.
 
 ## Tests
 ```bash
@@ -34,8 +38,10 @@ python -m compileall -q app tests
 ```
 
 ## Current limitations
-Marketplace connectors are not yet authenticated or connected to live inventory. No completed-sales dataset, trained forecasting model, agent memory service, Web UI, Android app or Windows app is claimed as complete. Provider integrations require verified API eligibility, terms and least-privilege read-only access before implementation.
+- The valuation engine is a transparent heuristic with very-low confidence; it is not trained on completed sales.
+- No live marketplace inventory or authenticated GoDaddy Auctions, Afternic, Sedo or Atom connector is enabled.
+- No forecasting model, scheduled external market crawler, push notification delivery or native Android/Windows package is claimed complete.
+- API connectors require verified official API access, eligibility, terms and least-privilege read-only credentials before implementation.
+- Web dashboard currently assumes a trusted local deployment; authentication, user accounts and remote exposure hardening are still required before internet deployment.
 
-See:
-- docs/IMPLEMENTATION_SPEC.md
-- docs/OPERATIONS.md
+See `docs/IMPLEMENTATION_SPEC.md` and `docs/OPERATIONS.md`.
