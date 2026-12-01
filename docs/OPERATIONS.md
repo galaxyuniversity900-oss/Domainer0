@@ -7,7 +7,15 @@ Use least privilege. CI requires repository Contents: read only. It does not nee
 GitHub Actions emits workflow status and test summaries in the repository's Actions tab. Configure personal push/email notifications in GitHub account notification settings; this project cannot grant itself access to a user's device notification settings or send independent notifications without an explicitly configured provider and secret.
 
 ## Background execution
-Scheduled monitoring may be added with GitHub Actions cron after provider rate limits and data terms are reviewed. It is not a continuously running agent and may be delayed by GitHub scheduling.
+
+An optional standalone worker can poll active watchlist domains through the GoDaddy read-only availability endpoint. It is disabled by default and supports no bids, purchases, transfers or listing edits.
+
+1. Copy \`.env.example\` to \`.env\`, set a read-only \`GODADDY_API_KEY\`, and protect the file (\`chmod 600 .env\`).
+2. Set \`MARKET_MONITOR_ENABLED=true\` and \`MARKET_MONITOR_INTERVAL_SECONDS=21600\` (minimum one hour).
+3. Start the API and worker with \`docker compose --profile monitor up -d --build\`.
+4. Inspect worker output with \`docker compose logs -f domain-sentinel-monitor\`.
+
+The worker shares the API's SQLite volume, saves timestamped observations, deduplicates threshold alerts and records audit events. Without credentials it makes no marketplace request. This is server/container background polling, not a push notification service; browser notifications still require the dashboard to remain open. Provider quotas and API entitlement must be confirmed before enabling polling.
 
 ## Financial safety
 No payment, bid, purchase, ownership transfer, or live listing mutation is implemented. Keep ALLOW_LIVE_TRADING=false. Never add payment credentials to CI secrets for this project.
