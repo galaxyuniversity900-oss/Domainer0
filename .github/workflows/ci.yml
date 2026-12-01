@@ -31,6 +31,11 @@ jobs:
         run: python -m compileall -q app tests
       - name: Test
         run: pytest -q
+      - name: Monitor worker disabled-mode smoke test
+        env:
+          MARKET_MONITOR_ENABLED: "false"
+          DATABASE_URL: sqlite:////tmp/domain-sentinel-monitor-ci.db
+        run: python -m scripts.market_monitor --once
       - name: Build container image
         run: docker build --pull=false --tag domain-sentinel:ci .
       - name: Container runtime smoke test
