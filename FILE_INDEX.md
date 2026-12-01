@@ -12,10 +12,12 @@
 
 | Path | Provenance |
 |---|---|
+| `CAPABILITIES.md` | CHANGED: records verified tool boundaries and execution limitations |
 | `.dockerignore` | BASELINE-UNREVIEWED |
 | `.env.example` | BASELINE-UNREVIEWED |
 | `.github/workflows/ci.yml` | CHANGED: Android network tests, emulator-backed Compose UI tests, and APK assembly run in CI |
 | `Dockerfile` | BASELINE-UNREVIEWED |
+| `FILE_INDEX.md` | CHANGED: tracks files and round provenance |
 | `README.md` | BASELINE-UNREVIEWED |
 | `android/app/build.gradle.kts` | CHANGED: migrated to version catalog and added `:core:network` dependency |
 | `android/app/proguard-rules.pro` | BASELINE-UNREVIEWED |
@@ -75,7 +77,7 @@
 | `windows/MainWindow.xaml` | BASELINE-UNREVIEWED |
 | `windows/MainWindow.xaml.cs` | BASELINE-UNREVIEWED |
 
-Total tracked files in Round 1 snapshot: 52; Round 2 adds `android/gradle/libs.versions.toml`; Round 3 adds `android/HUMAN_RUNBOOK.md`; Round 4 adds the network module and two locale resource files; Round 5 adds the repository, ViewModel, and Compose UI test (current expected inventory: 62). The current recursive tree must be checked before treating this count as verified.
+Total tracked files in Round 1 snapshot: 52; Round 2 adds `android/gradle/libs.versions.toml`; Round 3 adds `android/HUMAN_RUNBOOK.md`; Round 4 adds the network module and two locale resource files; Round 5 adds the repository, ViewModel, and Compose UI test (current recursive tree inventory: 64). The current recursive tree must be checked before treating this count as verified.
 
 ## Scope of recorded rounds
 
