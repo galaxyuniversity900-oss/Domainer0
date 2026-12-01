@@ -41,3 +41,12 @@ class AgentMemory(SQLModel, table=True):
     source_reference: str | None = None
     confidence: str = "unverified"
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+class NotificationRecord(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    dedupe_key: str = Field(index=True, unique=True)
+    notification_type: str = Field(index=True)
+    title: str
+    body: str
+    severity: str = "info"
+    is_read: bool = False
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
