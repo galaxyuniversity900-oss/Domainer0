@@ -156,8 +156,12 @@ def block_live_action(action: str):
 
 @app.get("/connectors")
 def list_connectors():
-    return {"connectors": [{"name": name, "mode": "synthetic_demo" if name == "demo" else "read_only"}
-                           for name in available_connectors()]}
+    configured = available_connectors()
+    known = ["godaddy_auctions", "afternic", "sedo", "atom"]
+    return {"connectors": [{"name": "demo", "configured": True, "mode": "synthetic_demo"}] +
+        [{"name": name, "configured": name in configured,
+          "mode": "read_only" if name in configured else "disabled_pending_credentials_or_approval"}
+         for name in known]}
 
 @app.get("/connectors/demo/search")
 async def demo_market_search(q: str):
