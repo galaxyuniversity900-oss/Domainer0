@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "DomainSentinel"
 include(":app")
+include(":core:network")
