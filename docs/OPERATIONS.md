@@ -43,4 +43,4 @@ The local model adapter is disabled by default. It accepts only `localhost` or l
 ollama pull qwen2.5:3b-instruct
 ```
 
-Then set `LOCAL_LLM_ENABLED=true`, `OLLAMA_BASE_URL=http://127.0.0.1:11434`, and `OLLAMA_MODEL=qwen2.5:3b-instruct` in the server environment and restart the API. In Docker, `127.0.0.1` refers to the container; configure an Ollama service on the same private Docker network before enabling it. The adapter does not download models automatically and never performs marketplace or financial actions.
+Then set `LOCAL_LLM_ENABLED=true`, `OLLAMA_BASE_URL=http://127.0.0.1:11434`, and `OLLAMA_MODEL=qwen2.5:3b-instruct` in the server environment and restart the API. The current loopback-only adapter is intended for a native API process running on the same host as Ollama. A Dockerized API cannot reach a host Ollama service through `127.0.0.1`; container-network model hosting is not yet supported by this connector. The adapter does not download models automatically and never performs marketplace or financial actions.
