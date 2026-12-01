@@ -31,6 +31,20 @@ jobs:
         run: pytest -q
       - name: Build container image
         run: docker build --pull=false --tag domain-sentinel:ci .
+      - name: Container runtime smoke test
+        shell: bash
+        run: |
+          docker run -d --name domain-sentinel-smoke -p 127.0.0.1:18000:8000 domain-sentinel:ci
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:18000/health; then
+              docker rm -f domain-sentinel-smoke
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs domain-sentinel-smoke
+          docker rm -f domain-sentinel-smoke
+          exit 1
       - name: Write run summary
         if: always()
         run: |
