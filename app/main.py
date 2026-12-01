@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from datetime import datetime, timezone
 from typing import Literal
+from pydantic import Field
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -50,6 +51,9 @@ class MemoryInput(BaseModel):
     content: str = Field(min_length=1, max_length=5000)
     source_reference: str | None = Field(default=None, max_length=2048)
     confidence: Literal["verified", "supported", "unverified", "synthetic"] = "unverified"
+
+class GoDaddyAvailabilityInput(BaseModel):
+    domains: list[str] = Field(min_length=1, max_length=50)
 
 class EvidenceInput(BaseModel):
     domain: str = Field(min_length=3, max_length=253)
@@ -260,3 +264,31 @@ def service_worker():
         raise HTTPException(404, "Service worker is not installed")
     return FileResponse(script, media_type="application/javascript",
         headers={"Service-Worker-Allowed": "/", "Cache-Control": "no-cache"})
+
+@app.post("/connectors/godaddy/availability")
+async def godaddy_availability(payload: GoDaddyAvailabilityInput, session: Session = Depends(session_scope)):
+    connector = available_connectors().get("godaddy_auctions")
+    if connector is None:
+        raise HTTPException(503, "GoDaddy Auctions connector is not configured. Set GODADDY_API_KEY in the server environment.")
+    try:
+        domains = [normalize_domain(value) for value in payload.domains]
+        observations = await connector.check_domains(domains)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
+    except Exception as exc:
+        raise HTTPException(502, f"GoDaddy read-only API request failed: {type(exc).__name__}")
+    saved = 0
+    for item in observations:
+        evidence_type = "current_bid" if item.price_usd is not None else "availability_check"
+        session.add(MarketEvidence(domain=item.domain, marketplace=item.marketplace,
+            evidence_type=evidence_type, price=item.price_usd, currency="USD",
+            source_url=item.source_url, observed_at=datetime.fromisoformat(item.observed_at),
+            is_synthetic=False, source_reference=item.evidence_note[:255]))
+        session.add(AuditEvent(event_type="market.godaddy_checked", subject=item.domain,
+            detail=item.evidence_note))
+        saved += 1
+    if saved:
+        session.commit()
+    return {"marketplace": "GoDaddy Auctions", "read_only": True,
+        "results_saved": saved, "results": [item.__dict__ for item in observations],
+        "bidding_enabled": False, "purchases_enabled": False}
