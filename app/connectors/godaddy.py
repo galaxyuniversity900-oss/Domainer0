@@ -26,7 +26,7 @@ def parse_availability_response(payload: dict) -> list[MarketObservation]:
             note += f" Transfer USD={float(listing['priceTransfer']) / 1_000_000:.2f}."
         results.append(MarketObservation(domain=domain, marketplace="GoDaddy Auctions",
             observation_type="current_bid" if price is not None else "availability_check",
-            price_usd=price, source_url=BASE_URL + "/v1/customers/MY/aftermarket/listings/available",
+            price=price, source_url=BASE_URL + "/v1/customers/MY/aftermarket/listings/available",
             observed_at=observed_at, is_synthetic=False, evidence_note=note))
     return results
 
