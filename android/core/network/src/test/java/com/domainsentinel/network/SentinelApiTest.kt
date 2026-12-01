@@ -11,6 +11,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
+import org.json.JSONObject
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLSocketFactory
 
@@ -67,11 +68,13 @@ class SentinelApiTest {
         assertEquals(5.0, result.askingPrice!!, 0.0)
         assertEquals("POST", request.method)
         assertEquals("/domains", request.path)
-        assertEquals("""{"name":"sample.com","asking_price_usd":5}""", request.body.readUtf8())
+        val payload = JSONObject(request.body.readUtf8())
+        assertEquals("sample.com", payload.getString("name"))
+        assertEquals(5.0, payload.getDouble("asking_price_usd"), 0.0)
     }
 
     @Test
-    fun nonSuccessfulResponseThrowsApiException() = runBlocking {
+    fun nonSuccessfulResponseThrowsApiException() {
         server.enqueue(MockResponse().setResponseCode(503).setBody("""{"detail":"unavailable"}"""))
         val error = assertThrows(ApiException::class.java) { runBlocking { api.health() } }
         assertEquals(503, error.statusCode)
