@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DOMAIN SENTINEL</string>
+    <string name="app_subtitle">Domain portfolio intelligence</string>
+    <string name="add_domain_action">＋ DOMAIN</string>
+    <string name="api_connection">API CONNECTION</string>
+    <string name="https_server_url">HTTPS server URL</string>
+    <string name="not_connected">Not connected</string>
+    <string name="offline">Offline</string>
+    <string name="api_online_paper">API online · PAPER MODE</string>
+    <string name="api_response_received">API response received</string>
+    <string name="connect_refresh">Connect / Refresh</string>
+    <string name="checking">Checking…</string>
+    <string name="portfolio">PORTFOLIO</string>
+    <string name="execution">EXECUTION</string>
+    <string name="paper_only">PAPER ONLY</string>
+    <string name="your_domains">YOUR DOMAINS</string>
+    <string name="no_domains">No domains loaded. Connect to your DOMAIN SENTINEL API.</string>
+    <string name="asking_price_format">Asking price: $%1$.2f</string>
+    <string name="no_asking_price">No asking price set</string>
+    <string name="research">RESEARCH</string>
+    <string name="add_domain_title">Add domain</string>
+    <string name="domain_example">example.com</string>
+    <string name="asking_price_optional">Asking price (USD, optional)</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="use_https">Use an HTTPS API endpoint.</string>
+    <string name="invalid_price">Enter a valid non-negative asking price.</string>
+    <string name="connection_failed">Connection failed. Check the HTTPS URL and API availability.</string>
+    <string name="could_not_add">Could not add domain.</string>
+    <string name="domain_name_required">Enter a domain name.</string>
+</resources>

@@ -86,3 +86,15 @@ docker compose logs -f domain-sentinel-monitor
 \`\`\`
 
 The minimum polling interval is one hour; the default is six hours. It stores observations in the shared SQLite database and creates deduplicated manual-review alerts. It does not bid, buy, pay, transfer, or modify listings. No credentials means no marketplace request.
+
+## Native Android client (in progress)
+
+The Kotlin/Jetpack Compose client is in `android/`. It connects to the existing API over HTTPS, reads the portfolio, adds domains, and clearly displays paper-only mode. Plain HTTP is blocked by Android network policy. Configure the HTTPS base URL in the app. A debug APK is built by the Android CI job; it is unsigned and is not a Play Store/release artifact.
+
+Build locally with JDK 17 and Gradle 8.9 or newer:
+
+```bash
+gradle -p android :app:assembleDebug
+```
+
+The current native client is an initial portfolio/API slice. Watchlists, valuation, evidence, alerts, authentication, offline sync, notification channels, release signing and automated device tests remain unfinished.

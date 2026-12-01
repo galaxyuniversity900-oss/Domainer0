@@ -1,0 +1,11 @@
+<Application x:Class="DomainSentinel.App"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ StartupUri="MainWindow.xaml">
+ <Application.Resources>
+  <SolidColorBrush x:Key="Ink" Color="#172522"/>
+  <SolidColorBrush x:Key="Forest" Color="#173B35"/>
+  <SolidColorBrush x:Key="Gold" Color="#B38A52"/>
+  <SolidColorBrush x:Key="Canvas" Color="#F5F3EE"/>
+ </Application.Resources>
+</Application>

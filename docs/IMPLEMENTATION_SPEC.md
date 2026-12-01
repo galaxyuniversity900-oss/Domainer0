@@ -57,3 +57,8 @@ A. API and tests; B. persistence and audit; C. read-only market connectors; D. s
 - External push/email notifications, user authentication, remote deployment hardening and PostgreSQL backup/restore.
 
 All live bidding, purchase, payment, ownership-transfer and listing-mutation actions remain disabled.
+### Native Android client — initial implementation
+
+- Added a Kotlin/Jetpack Compose Android application under `android/` with API URL settings, HTTPS-only transport, health check, portfolio listing and domain creation.
+- Added an Android CI job that assembles and uploads an unsigned debug APK.
+- This is an initial native client slice, not a feature-complete Android app. Authentication, watchlists, valuation, evidence, alerts, notification channels, offline sync, signed release packaging and device-level tests remain outstanding.

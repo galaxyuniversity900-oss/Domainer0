@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DOMAIN SENTINEL</string>
+    <string name="app_subtitle">ذكاء وإدارة محفظة النطاقات</string>
+    <string name="add_domain_action">＋ نطاق</string>
+    <string name="api_connection">اتصال واجهة API</string>
+    <string name="https_server_url">عنوان خادم HTTPS</string>
+    <string name="not_connected">غير متصل</string>
+    <string name="offline">غير متاح</string>
+    <string name="api_online_paper">واجهة API متصلة · وضع تجريبي</string>
+    <string name="api_response_received">تم استلام استجابة من API</string>
+    <string name="connect_refresh">اتصال / تحديث</string>
+    <string name="checking">جارٍ التحقق…</string>
+    <string name="portfolio">المحفظة</string>
+    <string name="execution">التنفيذ</string>
+    <string name="paper_only">تجريبي فقط</string>
+    <string name="your_domains">نطاقاتك</string>
+    <string name="no_domains">لا توجد نطاقات محمّلة. اتصل بواجهة DOMAIN SENTINEL.</string>
+    <string name="asking_price_format">السعر المطلوب: ‎$%1$.2f</string>
+    <string name="no_asking_price">لم يُحدد سعر مطلوب</string>
+    <string name="research">بحث</string>
+    <string name="add_domain_title">إضافة نطاق</string>
+    <string name="domain_example">example.com</string>
+    <string name="asking_price_optional">السعر المطلوب بالدولار (اختياري)</string>
+    <string name="save">حفظ</string>
+    <string name="cancel">إلغاء</string>
+    <string name="use_https">استخدم عنوان API آمنًا عبر HTTPS.</string>
+    <string name="invalid_price">أدخل سعرًا صحيحًا غير سالب.</string>
+    <string name="connection_failed">تعذر الاتصال. تحقق من عنوان HTTPS وتوفر واجهة API.</string>
+    <string name="could_not_add">تعذرت إضافة النطاق.</string>
+    <string name="domain_name_required">أدخل اسم النطاق.</string>
+</resources>
