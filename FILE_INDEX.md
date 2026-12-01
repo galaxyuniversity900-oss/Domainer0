@@ -22,7 +22,8 @@
 | `android/app/src/main/AndroidManifest.xml` | BASELINE-UNREVIEWED |
 | `android/app/src/main/java/com/domainsentinel/app/MainActivity.kt` | BASELINE-UNREVIEWED |
 | `android/build.gradle.kts` | CHANGED: plugin aliases now use version catalog |
-| `android/gradle.properties` | BASELINE-UNREVIEWED |\n| `android/HUMAN_RUNBOOK.md` | CHANGED: added host-side Android verification commands and unverified diagnostic hypotheses |
+| `android/gradle.properties` | BASELINE-UNREVIEWED |
+| `android/HUMAN_RUNBOOK.md` | CHANGED: added host-side Android verification commands and unverified diagnostic hypotheses |
 | `android/gradle/libs.versions.toml` | CHANGED: newly created centralized plugin/dependency catalog |
 | `android/settings.gradle.kts` | CHANGED: normalized repository and module settings; default libs catalog discovery retained |
 | `app/__init__.py` | BASELINE-UNREVIEWED |
