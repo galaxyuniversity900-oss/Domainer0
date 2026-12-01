@@ -14,23 +14,23 @@
 |---|---|
 | `.dockerignore` | BASELINE-UNREVIEWED |
 | `.env.example` | BASELINE-UNREVIEWED |
-| `.github/workflows/ci.yml` | BASELINE-UNREVIEWED |
+| `.github/workflows/ci.yml` | CHANGED: Android network unit tests now run in CI before APK assembly |
 | `Dockerfile` | BASELINE-UNREVIEWED |
 | `README.md` | BASELINE-UNREVIEWED |
-| `android/app/build.gradle.kts` | CHANGED: migrated dependency/plugin declarations to version catalog |
+| `android/app/build.gradle.kts` | CHANGED: migrated to version catalog and added `:core:network` dependency |
 | `android/app/proguard-rules.pro` | BASELINE-UNREVIEWED |
-| `android/app/src/main/AndroidManifest.xml` | BASELINE-UNREVIEWED |
+| `android/app/src/main/AndroidManifest.xml` | CHANGED: application label now resolves from localized resources |
 | `android/core/network/build.gradle.kts` | CHANGED: Android library module build configuration |
 | `android/core/network/src/main/java/com/domainsentinel/network/SentinelApi.kt` | CHANGED: extracted HTTPS API client and domain model |
 | `android/core/network/src/test/java/com/domainsentinel/network/SentinelApiTest.kt` | CHANGED: MockWebServer API contract tests |
 | `android/app/src/main/res/values/strings.xml` | CHANGED: English UI string resources |
 | `android/app/src/main/res/values-ar/strings.xml` | CHANGED: Arabic UI string resources |
 | `android/app/src/main/java/com/domainsentinel/app/MainActivity.kt` | CHANGED: UI consumes network module and localized resources |
-| `android/build.gradle.kts` | CHANGED: plugin aliases now use version catalog |
+| `android/build.gradle.kts` | CHANGED: plugin aliases include Android library plugin |
 | `android/gradle.properties` | BASELINE-UNREVIEWED |
 | `android/HUMAN_RUNBOOK.md` | CHANGED: added host-side Android verification commands and unverified diagnostic hypotheses |
 | `android/gradle/libs.versions.toml` | CHANGED: added library plugin and API test dependencies |
-| `android/settings.gradle.kts` | CHANGED: normalized repository and module settings; default libs catalog discovery retained |
+| `android/settings.gradle.kts` | CHANGED: includes `:core:network`; centralized repositories retained |
 | `app/__init__.py` | BASELINE-UNREVIEWED |
 | `app/agent.py` | BASELINE-UNREVIEWED |
 | `app/config.py` | BASELINE-UNREVIEWED |
