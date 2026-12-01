@@ -10,7 +10,7 @@ class DemoConnector:
             domain=f"{slug}.example",
             marketplace=self.name,
             observation_type="synthetic_fixture",
-            price_usd=None,
+            price=None,
             source_url=None,
             observed_at=datetime.now(timezone.utc).isoformat(),
             is_synthetic=True,
