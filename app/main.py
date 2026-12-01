@@ -8,7 +8,7 @@ from app.config import settings
 from app.valuation import normalize_domain, baseline_valuation
 from app.decision import evaluate_domain
 from app.db import init_db, session_scope
-from app.models import DomainRecord, AuditEvent, MarketEvidence, WatchlistRecord, AgentMemory
+from app.models import DomainRecord, AuditEvent, MarketEvidence, WatchlistRecord, AgentMemory, NotificationRecord
 from app.connectors.registry import available_connectors
 
 @asynccontextmanager
@@ -174,6 +174,7 @@ def get_watchlist(session: Session = Depends(session_scope)):
 def evaluate_alerts(session: Session = Depends(session_scope)):
     rules = session.exec(select(WatchlistRecord).where(WatchlistRecord.active == True)).all()
     triggered = []
+    created_notifications = 0
     for rule in rules:
         domain_row = session.exec(select(DomainRecord).where(DomainRecord.name == rule.domain)).first()
         if domain_row and rule.target_buy_price_usd is not None and domain_row.asking_price_usd is not None:
@@ -182,7 +183,18 @@ def evaluate_alerts(session: Session = Depends(session_scope)):
                     "asking_price_usd": domain_row.asking_price_usd,
                     "target_buy_price_usd": rule.target_buy_price_usd,
                     "action": "notify_for_manual_review", "automated_purchase": False})
-    return {"triggered": triggered, "notification_delivery": "not_configured",
+                dedupe = f"buy:{rule.domain}:{domain_row.asking_price_usd}:{rule.target_buy_price_usd}"
+                prior = session.exec(select(NotificationRecord).where(NotificationRecord.dedupe_key == dedupe)).first()
+                if prior is None:
+                    session.add(NotificationRecord(dedupe_key=dedupe, notification_type="buy_price_watch",
+                        title=f"Price threshold reached: {rule.domain}",
+                        body=f"Observed asking price ${domain_row.asking_price_usd:.2f} is at or below your ${rule.target_buy_price_usd:.2f} target. Manual review only.",
+                        severity="notice"))
+                    created_notifications += 1
+    if created_notifications:
+        session.commit()
+    return {"triggered": triggered, "new_in_app_notifications": created_notifications,
+            "notification_delivery": "in_app_only", "external_push_configured": False,
             "live_actions_enabled": False}
 
 @app.post("/agent/memory")
@@ -207,3 +219,21 @@ def save_agent_memory(payload: MemoryInput, session: Session = Depends(session_s
 @app.get("/agent/memory")
 def list_agent_memory(session: Session = Depends(session_scope)):
     return session.exec(select(AgentMemory).order_by(AgentMemory.updated_at.desc())).all()
+
+@app.get("/notifications")
+def get_notifications(unread_only: bool = False, session: Session = Depends(session_scope)):
+    query = select(NotificationRecord).order_by(NotificationRecord.created_at.desc())
+    if unread_only:
+        query = query.where(NotificationRecord.is_read == False)
+    return session.exec(query).all()
+
+@app.post("/notifications/{notification_id}/read")
+def mark_notification_read(notification_id: int, session: Session = Depends(session_scope)):
+    row = session.get(NotificationRecord, notification_id)
+    if row is None:
+        raise HTTPException(404, "Notification not found")
+    row.is_read = True
+    session.add(row)
+    session.commit()
+    session.refresh(row)
+    return row
